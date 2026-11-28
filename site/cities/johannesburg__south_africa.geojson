@@ -14128,8 +14128,8 @@
         "type": "LineString",
         "coordinates": [
           [
-            28.2058216,
-            -26.1421565
+            28.2058136,
+            -26.1421505
           ],
           [
             28.2070511,
@@ -14141,9 +14141,9 @@
       "properties": {
         "name": null,
         "type": "unclassified",
-        "slope": 118.61727669071934,
-        "sun_diff": 1.8372840733475897,
-        "length": 139.85138039720408
+        "slope": 118.69994581283896,
+        "sun_diff": 1.9199531954672153,
+        "length": 140.87240083295188
       }
     },
     {
@@ -18521,29 +18521,6 @@
         "type": "LineString",
         "coordinates": [
           [
-            28.1286966,
-            -26.0755029
-          ],
-          [
-            28.1277493,
-            -26.0751064
-          ]
-        ]
-      },
-      "type": "Feature",
-      "properties": {
-        "name": "Laneshaw Street",
-        "type": "unclassified",
-        "slope": 114.9848967499533,
-        "sun_diff": 1.7950958674184534,
-        "length": 104.41459377793512
-      }
-    },
-    {
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
             27.9039339,
             -26.1080457
           ],
@@ -20350,7 +20327,7 @@
       "type": "Feature",
       "properties": {
         "name": "Nuwejaarsvo\u00ebl Avenue",
-        "type": "unclassified",
+        "type": "residential",
         "slope": 66.02042737239768,
         "sun_diff": 2.800423632235095,
         "length": 241.1747152295119
@@ -20373,7 +20350,7 @@
       "type": "Feature",
       "properties": {
         "name": "Nuwejaarsvo\u00ebl Avenue",
-        "type": "unclassified",
+        "type": "residential",
         "slope": 65.82006291784305,
         "sun_diff": 2.600059177680464,
         "length": 136.75524796388092
@@ -23685,7 +23662,7 @@
       "type": "Feature",
       "properties": {
         "name": null,
-        "type": "residential",
+        "type": "service",
         "slope": 65.84949373975516,
         "sun_diff": 2.629489999592579,
         "length": 149.30844382953558
@@ -23708,7 +23685,7 @@
       "type": "Feature",
       "properties": {
         "name": null,
-        "type": "residential",
+        "type": "service",
         "slope": 64.34377587729466,
         "sun_diff": 1.1237721371320788,
         "length": 129.96514327465212
@@ -29278,6 +29255,29 @@
         "slope": 115.13255527518032,
         "sun_diff": 1.6739657969277602,
         "length": 108.71185740669432
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            28.1286966,
+            -26.0755029
+          ],
+          [
+            28.1277493,
+            -26.0751064
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": "Laneshaw Street",
+        "type": "unclassified",
+        "slope": 114.9848967499533,
+        "sun_diff": 1.7950958674184534,
+        "length": 104.41459377793512
       }
     }
   ]

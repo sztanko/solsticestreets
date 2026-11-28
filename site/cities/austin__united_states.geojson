@@ -2961,7 +2961,7 @@
       },
       "type": "Feature",
       "properties": {
-        "name": "Crest Wood Court",
+        "name": "Crestwood Court",
         "type": "residential",
         "slope": 117.62205132331513,
         "sun_diff": 0.7725820217060146,
@@ -43373,7 +43373,7 @@
       "type": "Feature",
       "properties": {
         "name": "West Highway 71",
-        "type": "primary",
+        "type": "trunk",
         "slope": 119.34005859709848,
         "sun_diff": 2.4905892954893574,
         "length": 125.07911010034239
@@ -47482,6 +47482,29 @@
             30.3218774
           ],
           [
+            -97.7172606,
+            30.3212475
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": "East Koenig Lane",
+        "type": "primary",
+        "slope": 119.7025922189458,
+        "sun_diff": 2.853122917336677,
+        "length": 141.40018051110349
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -97.7172606,
+            30.3212475
+          ],
+          [
             -97.7159686,
             30.3206113
           ]
@@ -47491,9 +47514,9 @@
       "properties": {
         "name": "East Koenig Lane",
         "type": "primary",
-        "slope": 119.70237483062195,
-        "sun_diff": 2.85290552901283,
-        "length": 284.21578140495546
+        "slope": 119.70231814811206,
+        "sun_diff": 2.852848846502937,
+        "length": 142.81560090305774
       }
     },
     {
@@ -48478,8 +48501,8 @@
       },
       "type": "Feature",
       "properties": {
-        "name": "Aron Street",
-        "type": "residential",
+        "name": null,
+        "type": "service",
         "slope": 119.80163976225074,
         "sun_diff": 2.9799420098068907,
         "length": 123.91947186384162
@@ -59093,29 +59116,6 @@
         "type": "LineString",
         "coordinates": [
           [
-            -97.6310414,
-            30.1354509
-          ],
-          [
-            -97.6322712,
-            30.1359357
-          ]
-        ]
-      },
-      "type": "Feature",
-      "properties": {
-        "name": null,
-        "type": "path",
-        "slope": 114.50447880752841,
-        "sun_diff": 2.2896113202902484,
-        "length": 130.0119689944439
-      }
-    },
-    {
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
             -97.6994446,
             30.3194152
           ],
@@ -63601,12 +63601,12 @@
         "type": "LineString",
         "coordinates": [
           [
-            -97.7330613,
-            30.3530966
+            -97.7330252,
+            30.3530929
           ],
           [
-            -97.7340782,
-            30.3535381
+            -97.7340676,
+            30.3535743
           ]
         ]
       },
@@ -63614,55 +63614,9 @@
       "properties": {
         "name": null,
         "type": "service",
-        "slope": 116.70833123191318,
-        "sun_diff": 0.1690462226446101,
-        "length": 109.26283310003099
-      }
-    },
-    {
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            -97.7327154,
-            30.3533735
-          ],
-          [
-            -97.7338721,
-            30.3538837
-          ]
-        ]
-      },
-      "type": "Feature",
-      "properties": {
-        "name": null,
-        "type": "service",
-        "slope": 117.07387216037466,
-        "sun_diff": 0.19649470581687467,
-        "length": 124.68628202840318
-      }
-    },
-    {
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            -97.7329407,
-            30.3532893
-          ],
-          [
-            -97.7339659,
-            30.3537264
-          ]
-        ]
-      },
-      "type": "Feature",
-      "properties": {
-        "name": null,
-        "type": "service",
-        "slope": 116.29323214814718,
-        "sun_diff": 0.5841453064106048,
-        "length": 109.75723854753537
+        "slope": 118.1547743665707,
+        "sun_diff": 1.277396912012918,
+        "length": 113.4800885460502
       }
     },
     {
@@ -68707,8 +68661,8 @@
         "type": "LineString",
         "coordinates": [
           [
-            -97.693335,
-            30.2676654
+            -97.6933401,
+            30.2676678
           ],
           [
             -97.6921466,
@@ -68720,9 +68674,9 @@
       "properties": {
         "name": null,
         "type": "service",
-        "slope": 119.30039134318747,
-        "sun_diff": 2.4509220415783517,
-        "length": 130.91491327299033
+        "slope": 119.29735217404271,
+        "sun_diff": 2.4478828724335955,
+        "length": 131.4728179535828
       }
     },
     {
@@ -75427,8 +75381,8 @@
             30.1494238
           ],
           [
-            -97.6202451,
-            30.1489479
+            -97.620164,
+            30.1489637
           ]
         ]
       },
@@ -75436,9 +75390,9 @@
       "properties": {
         "name": null,
         "type": "service",
-        "slope": 118.83102284866041,
-        "sun_diff": 2.0369327208417474,
-        "length": 109.77000673577267
+        "slope": 116.20893787690397,
+        "sun_diff": 0.5851522509146889,
+        "length": 115.87735781366003
       }
     },
     {
@@ -85865,8 +85819,8 @@
         "type": "LineString",
         "coordinates": [
           [
-            -97.7973395,
-            30.1408092
+            -97.797302,
+            30.1407958
           ],
           [
             -97.7982997,
@@ -85878,9 +85832,9 @@
       "properties": {
         "name": "East FM 1626",
         "type": "secondary",
-        "slope": 119.2536629329905,
-        "sun_diff": 2.459572805171831,
-        "length": 105.86355851973357
+        "slope": 119.01227393336436,
+        "sun_diff": 2.218183805545692,
+        "length": 109.74001305871965
       }
     },
     {
@@ -89453,29 +89407,6 @@
         "type": "LineString",
         "coordinates": [
           [
-            -97.6505661,
-            30.3012553
-          ],
-          [
-            -97.6492215,
-            30.3006297
-          ]
-        ]
-      },
-      "type": "Feature",
-      "properties": {
-        "name": "Loyola Lane",
-        "type": "secondary",
-        "slope": 118.31959019306612,
-        "sun_diff": 1.4701208914570003,
-        "length": 146.68379355224474
-      }
-    },
-    {
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
             -97.7628242,
             30.2537239
           ],
@@ -92144,6 +92075,29 @@
         "type": "LineString",
         "coordinates": [
           [
+            -97.6935866,
+            30.5047679
+          ],
+          [
+            -97.6917937,
+            30.5055996
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": "Lake Creek trail",
+        "type": "path",
+        "slope": 61.70141604983485,
+        "sun_diff": 1.3945241342436248,
+        "length": 195.14175564235634
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
             -97.6072204,
             30.1795907
           ],
@@ -93655,6 +93609,144 @@
         "slope": 118.03229038488186,
         "sun_diff": 1.1828210832727422,
         "length": 114.95316424214741
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -97.5962843,
+            30.2319272
+          ],
+          [
+            -97.5978487,
+            30.2325414
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": null,
+        "type": "service",
+        "slope": 114.43781689689806,
+        "sun_diff": 2.3838945159241263,
+        "length": 165.13571616248
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -97.597612,
+            30.2362341
+          ],
+          [
+            -97.5959959,
+            30.235474
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": null,
+        "type": "service",
+        "slope": 118.56327099978066,
+        "sun_diff": 1.7415595869584735,
+        "length": 176.82582623642367
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -97.7393775,
+            30.201112
+          ],
+          [
+            -97.7408535,
+            30.2017796
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": null,
+        "type": "service",
+        "slope": 117.62497215138504,
+        "sun_diff": 0.8032607385628552,
+        "length": 160.14681603943382
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -97.6270564,
+            30.1509777
+          ],
+          [
+            -97.6255116,
+            30.1503043
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": null,
+        "type": "residential",
+        "slope": 116.75337742238577,
+        "sun_diff": 0.06833399043641464,
+        "length": 166.3929497407589
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -97.6274338,
+            30.1502931
+          ],
+          [
+            -97.6262359,
+            30.1497654
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": null,
+        "type": "residential",
+        "slope": 116.99612613756489,
+        "sun_diff": 0.1744147247427037,
+        "length": 129.30589563744044
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -97.6274338,
+            30.1502931
+          ],
+          [
+            -97.6289704,
+            30.1509552
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": null,
+        "type": "residential",
+        "slope": 116.48727964636473,
+        "sun_diff": 0.3344317664574561,
+        "length": 165.12470082902436
       }
     }
   ]

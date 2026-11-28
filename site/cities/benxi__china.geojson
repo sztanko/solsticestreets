@@ -443,29 +443,6 @@
         "type": "LineString",
         "coordinates": [
           [
-            123.8184867,
-            41.2114019
-          ],
-          [
-            123.8198063,
-            41.2120638
-          ]
-        ]
-      },
-      "type": "Feature",
-      "properties": {
-        "name": "\u6b22\u601d\u7ebf",
-        "type": "tertiary",
-        "slope": 56.30603483342102,
-        "sun_diff": 2.690917584436022,
-        "length": 132.71272185352046
-      }
-    },
-    {
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
             123.8924094,
             41.2626614
           ],
@@ -627,6 +604,29 @@
         "type": "LineString",
         "coordinates": [
           [
+            123.8163434,
+            41.2289725
+          ],
+          [
+            123.8141869,
+            41.2298923
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": null,
+        "type": "service",
+        "slope": 119.55900800562003,
+        "sun_diff": 1.4424103490347875,
+        "length": 207.39036482491994
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
             123.7553931,
             41.2941502
           ],
@@ -781,29 +781,6 @@
         "slope": 59.15245350231933,
         "sun_diff": 0.20645429567056794,
         "length": 200.9393085479212
-      }
-    },
-    {
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            123.7241491,
-            41.3632134
-          ],
-          [
-            123.7228603,
-            41.363842
-          ]
-        ]
-      },
-      "type": "Feature",
-      "properties": {
-        "name": null,
-        "type": "tertiary",
-        "slope": 123.0183484624608,
-        "sun_diff": 1.91477779857928,
-        "length": 128.31407136679192
       }
     },
     {
@@ -2456,7 +2433,7 @@
       "type": "Feature",
       "properties": {
         "name": "\u5f69\u5c6f\u5317\u8def",
-        "type": "primary",
+        "type": "secondary",
         "slope": 56.46364963050402,
         "sun_diff": 2.482349576144742,
         "length": 115.86700685525744
@@ -3468,10 +3445,33 @@
       "type": "Feature",
       "properties": {
         "name": "\u672c\u9e21\u7ebf",
-        "type": "tertiary",
+        "type": "secondary",
         "slope": 119.98423650841465,
         "sun_diff": 1.1193341554668734,
         "length": 161.29271354462796
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            123.7111612,
+            41.3700538
+          ],
+          [
+            123.7128016,
+            41.3692428
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": "\u672c\u9e21\u7ebf",
+        "type": "secondary",
+        "slope": 123.37607390778945,
+        "sun_diff": 2.27250324390792,
+        "length": 163.9733580200946
       }
     },
     {
@@ -3491,7 +3491,7 @@
       "type": "Feature",
       "properties": {
         "name": "\u672c\u9e21\u7ebf",
-        "type": "tertiary",
+        "type": "secondary",
         "slope": 120.57804032738846,
         "sun_diff": 0.5255303364930626,
         "length": 125.8546035716507
@@ -3617,6 +3617,29 @@
         "type": "LineString",
         "coordinates": [
           [
+            123.8948022,
+            41.156133
+          ],
+          [
+            123.8937386,
+            41.1566544
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": null,
+        "type": "residential",
+        "slope": 123.06816356286956,
+        "sun_diff": 2.0667452082147406,
+        "length": 106.28945808700864
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
             123.80633,
             41.3724548
           ],
@@ -3633,6 +3656,75 @@
         "slope": 123.79079461106846,
         "sun_diff": 2.6872239471869364,
         "length": 193.91449260663046
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            123.8184867,
+            41.2114019
+          ],
+          [
+            123.8198063,
+            41.2120638
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": "\u6b22\u601d\u7ebf",
+        "type": "tertiary",
+        "slope": 56.30603483342102,
+        "sun_diff": 2.690917584436022,
+        "length": 132.71272185352046
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            123.8969527,
+            41.1550216
+          ],
+          [
+            123.8949169,
+            41.1540474
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": "\u752c\u5357\u7ebf",
+        "type": "tertiary",
+        "slope": 57.56192807642606,
+        "sun_diff": 1.4350243414309887,
+        "length": 202.01717298886976
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            123.7241491,
+            41.3632134
+          ],
+          [
+            123.7228603,
+            41.363842
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": null,
+        "type": "tertiary",
+        "slope": 123.0183484624608,
+        "sun_diff": 1.91477779857928,
+        "length": 128.31407136679192
       }
     }
   ]
