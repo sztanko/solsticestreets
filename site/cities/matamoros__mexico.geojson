@@ -1145,7 +1145,7 @@
       "type": "Feature",
       "properties": {
         "name": "Military Highway",
-        "type": "primary",
+        "type": "trunk",
         "slope": 116.64650290713479,
         "sun_diff": 0.8827468156125491,
         "length": 127.00745739290132
@@ -1168,7 +1168,7 @@
       "type": "Feature",
       "properties": {
         "name": "Military Highway",
-        "type": "primary",
+        "type": "trunk",
         "slope": 118.55867752094326,
         "sun_diff": 2.773146786347027,
         "length": 199.74768013251088
@@ -1448,29 +1448,6 @@
         "slope": 114.87456823809353,
         "sun_diff": 0.9109624965027052,
         "length": 104.13408103253532
-      }
-    },
-    {
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            -97.469957,
-            25.904072
-          ],
-          [
-            -97.469058,
-            25.903633
-          ]
-        ]
-      },
-      "type": "Feature",
-      "properties": {
-        "name": "Roosevelt Street",
-        "type": "tertiary",
-        "slope": 118.49583671213495,
-        "sun_diff": 2.732080620612706,
-        "length": 102.34824658434623
       }
     },
     {
@@ -19319,6 +19296,29 @@
         "slope": 113.46417795136338,
         "sun_diff": 2.2995781401588573,
         "length": 100.64919609095148
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -97.469957,
+            25.904072
+          ],
+          [
+            -97.469058,
+            25.903633
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": "Roosevelt Street",
+        "type": "tertiary",
+        "slope": 118.49583671213495,
+        "sun_diff": 2.732080620612706,
+        "length": 102.34824658434623
       }
     }
   ]
