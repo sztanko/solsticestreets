@@ -1,0 +1,193 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans",
+    "Droid Sans", "Helvetica Neue", sans-serif;
+  line-height: 1.5;
+  color: #222;
+}
+a {
+  color: #2f76b5;
+}
+.muted {
+  color: #777;
+  font-size: 0.85em;
+}
+
+/* ---- index ---- */
+.index {
+  margin: 0 auto;
+  max-width: min(80%, 1400px);
+  padding-bottom: 2rem;
+}
+.index h1 {
+  text-align: center;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1.1;
+}
+.index h2 {
+  margin: 2rem 0 1.2rem;
+  text-align: center;
+}
+.index article::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+.header-image {
+  float: left;
+  width: 50%;
+  max-width: 800px;
+  padding-right: 5%;
+}
+.front-map {
+  height: min(800px, 75vh);
+  background: #f2f2f0;
+  border-radius: 4px;
+}
+.city-list {
+  column-width: 200px;
+  column-gap: 30px;
+}
+.city-list .country {
+  break-inside: avoid;
+  padding-top: 10px;
+}
+.city-list h3 {
+  margin: 5px;
+}
+.city-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 10px;
+}
+.city-list a {
+  display: block;
+  text-decoration: none;
+  transition: background-color 0.3s;
+}
+.city-list a:hover {
+  text-decoration: underline;
+  background-color: #eee;
+}
+.index footer {
+  text-align: center;
+  font-size: smaller;
+  margin-top: 2rem;
+}
+@media (max-width: 800px) {
+  .index {
+    max-width: none;
+    padding: 0 1rem 2rem;
+  }
+  .header-image {
+    float: none;
+    width: 100%;
+    padding: 0;
+  }
+}
+
+/* ---- city page ---- */
+.city-map {
+  position: absolute;
+  inset: 0;
+}
+.panel {
+  position: absolute;
+  left: 12px;
+  bottom: 28px;
+  max-width: 320px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  font-size: 0.9rem;
+  backdrop-filter: blur(2px);
+}
+.panel summary {
+  cursor: pointer;
+  list-style: none;
+}
+.panel summary::-webkit-details-marker {
+  display: none;
+}
+.panel h1 {
+  display: inline;
+  font-size: 1.2rem;
+  color: #c45a00;
+}
+.panel p {
+  margin: 0.4em 0;
+}
+.legend {
+  list-style: none;
+  padding: 0;
+  margin: 0.4em 0;
+}
+.legend li {
+  margin: 0.2em 0;
+}
+.swatch {
+  display: inline-block;
+  width: 22px;
+  height: 4px;
+  margin-right: 8px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+.swatch.sunrise {
+  background: linear-gradient(to right, #f28e00, #fbd59c);
+}
+.swatch.sunset {
+  background: linear-gradient(to right, #d62728, #f3b3b3);
+}
+.rose {
+  display: block;
+  margin: 6px auto;
+  max-width: 100%;
+  height: auto;
+}
+.rose .grid {
+  fill: none;
+  stroke: #555;
+  stroke-width: 0.6;
+  stroke-dasharray: 1 3;
+}
+.rose .streets {
+  fill: #9a9a9a;
+}
+.rose .axis {
+  stroke-width: 2;
+  stroke-dasharray: 9 3;
+}
+.rose .axis-0 {
+  stroke: #f28e00;
+}
+.rose .axis-1 {
+  stroke: #d62728;
+}
+.rose .compass {
+  font-size: 11px;
+  fill: #555;
+}
+@media (max-width: 600px) {
+  .panel {
+    left: 8px;
+    right: 8px;
+    bottom: 40px;
+    max-width: none;
+  }
+  .panel:not([open]) {
+    right: auto;
+  }
+  .rose {
+    width: 180px;
+  }
+}
+.maplibregl-popup-content {
+  font-size: 0.85rem;
+  padding: 6px 10px;
+}

@@ -1,0 +1,46 @@
+---
+import Base from "../../../layouts/Base.astro";
+import StreetRose from "../../../components/StreetRose.astro";
+import { loadCities, loadStats, BASEMAP_STYLE, type City } from "../../../lib/cities";
+
+export function getStaticPaths() {
+  return loadCities().map((city) => ({ params: { key: city.key }, props: { city } }));
+}
+
+const { city } = Astro.props as { city: City };
+const stats = loadStats(city.key);
+const base = import.meta.env.BASE_URL;
+const [[w, s], [e, n]] = city.bb;
+const updated = new Date(stats.last_update_ts * 1000).toISOString().slice(0, 10);
+---
+
+<Base
+  title={`${city.name}, ${city.country}: streets aligned with the solstice sun`}
+  description={`Streets in ${city.name}, ${city.country} that point towards the sunrise or sunset on the December solstice.`}
+>
+  <div
+    id="city-map"
+    class="city-map"
+    data-style={BASEMAP_STYLE}
+    data-streets={`${base}data/${city.key}.geojson`}
+    data-bounds={JSON.stringify([w, s, e, n])}
+  >
+  </div>
+  <details class="panel" open>
+    <summary><h1>{city.name}, {city.country}</h1></summary>
+    <StreetRose stats={stats} />
+    <ul class="legend">
+      <li><span class="swatch sunrise"></span>Aligned with sunrise on the December solstice</li>
+      <li><span class="swatch sunset"></span>Aligned with sunset on the December solstice</li>
+      <li class="muted">Paler = further from perfect alignment (up to 3°). The grey rose shows every street's bearing.</li>
+    </ul>
+    <p class="loading" id="loading">Loading streets…</p>
+    <p class="muted">OSM data processed {updated}</p>
+    <p><a href={base}>← All cities</a></p>
+  </details>
+</Base>
+
+<script>
+  import { initCityMap } from "../../../scripts/citymap";
+  initCityMap(document.getElementById("city-map")!);
+</script>

@@ -1,0 +1,56 @@
+---
+// Polar histogram of street bearings (rendered to static SVG at build time),
+// with the two solstice sun axes drawn across it.
+import type { CityStats } from "../lib/cities";
+
+interface Props {
+  stats: CityStats;
+  size?: number;
+}
+const { stats, size = 300 } = Astro.props;
+const r = (size * 0.9) / 2;
+const hist = stats.street_histogram;
+const max = Math.max(...hist, 1);
+const step = Math.PI / 180;
+// Bearing in radians, clockwise from north, to SVG x/y.
+const xy = (radius: number, az: number) => [
+  radius * Math.cos(az - Math.PI / 2),
+  radius * Math.sin(az - Math.PI / 2),
+];
+const f = (n: number) => n.toFixed(2);
+
+const ticks = Array.from({ length: 36 }, (_, i) => {
+  const a = (Math.PI / 36) * i;
+  return [r * Math.cos(a), r * Math.sin(a)];
+});
+
+// Each bin is drawn as a wedge plus its mirror image: a street has no direction.
+const wedges = hist.map((len, i) => {
+  const R = (len / max) * r;
+  const [x0, y0] = xy(R, i * step);
+  const [x1, y1] = xy(R, (i + 1) * step);
+  return `M0,0L${f(x0)},${f(y0)}L${f(x1)},${f(y1)}ZM0,0L${f(-x0)},${f(-y0)}L${f(-x1)},${f(-y1)}Z`;
+});
+
+const axes = stats.sun_azimuths.map((az) => xy(r, (az * Math.PI) / 180));
+---
+
+<svg
+  class="rose"
+  viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`}
+  width={size}
+  height={size}
+  role="img"
+  aria-label="Distribution of street bearings, with the solstice sun axes"
+>
+  <g class="grid">
+    {ticks.map(([x, y]) => <line x1={f(-x)} y1={f(-y)} x2={f(x)} y2={f(y)} />)}
+    <circle r={r} />
+    <circle r={r * 0.5} />
+  </g>
+  <path class="streets" d={wedges.join("")} />
+  {axes.map(([x, y], i) => (
+    <line class={`axis axis-${i}`} x1={f(-x)} y1={f(-y)} x2={f(x)} y2={f(y)} />
+  ))}
+  <text class="compass" x="0" y={-r - 4} text-anchor="middle">N</text>
+</svg>

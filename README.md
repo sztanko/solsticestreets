@@ -22,3 +22,21 @@ Then run
 
 It will enrich the json with coordinates and everythign else.
 Then commit.
+
+## Website
+
+The site in `site/` is a static [Astro](https://astro.build) build with
+[MapLibre GL](https://maplibre.org) maps on the free, key-less
+[OpenFreeMap](https://openfreemap.org) Positron basemap.
+
+```
+cd site
+nvm use          # Node 24, see site/.nvmrc
+npm ci
+npm run dev      # http://localhost:4321/solsticestreets/
+npm run build    # -> site/dist, what CI deploys to gh-pages2
+```
+
+`npm run build` first runs `scripts/prepare-data.mjs`, which copies the pipeline
+output in `site/cities/*.geojson` into `site/public/data/` minified; city pages
+fetch it from there at runtime. Pages are generated from `config/cities.json`.
