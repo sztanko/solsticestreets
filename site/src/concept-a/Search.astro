@@ -1,0 +1,32 @@
+---
+interface Props {
+  compact?: boolean;
+  placeholder?: string;
+}
+const { compact = false, placeholder = "Search 904 cities…" } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<div class:list={["search", { compact }]} data-index={`${base}concept-a/search.json`} data-base={base}>
+  <svg class="search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+    <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+    <path d="M13 13l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+  </svg>
+  <input
+    type="search"
+    role="combobox"
+    aria-expanded="false"
+    aria-autocomplete="list"
+    aria-controls="search-results"
+    autocomplete="off"
+    spellcheck="false"
+    placeholder={placeholder}
+  />
+  <kbd class="search-kbd">/</kbd>
+  <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+</div>
+
+<script>
+  import { initSearch } from "./search";
+  document.querySelectorAll<HTMLElement>(".search").forEach(initSearch);
+</script>
