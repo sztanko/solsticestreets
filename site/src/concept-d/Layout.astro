@@ -1,0 +1,66 @@
+---
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/inter";
+import "../concept-b/styles.css";
+import "./d.css";
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: "story" | "atlas" | "press";
+  bodyClass?: string;
+}
+const {
+  title,
+  description = "Streets, temples and tombs that line up with the solstice sun — and the stories behind them.",
+  active,
+  bodyClass = "",
+} = Astro.props;
+const base = import.meta.env.BASE_URL;
+const d = `${base}concept-d/`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f2e8" />
+    <link rel="icon" href={`${base}favicon.ico`} />
+  </head>
+  <body class={`cb cd ${bodyClass}`}>
+    <header class="cd-masthead">
+      <a class="cb-wordmark" href={d}>Solstice <em>Streets</em></a>
+      <nav aria-label="Sections">
+        <a href={d} aria-current={active === "story" ? "page" : undefined}>Story</a>
+        <a href={`${d}#atlas`} aria-current={active === "atlas" ? "page" : undefined}>Atlas</a>
+        <a href={`${d}press/`} aria-current={active === "press" ? "page" : undefined}>For press</a>
+      </nav>
+    </header>
+    <slot />
+    <footer class="cb-footer" id="method">
+      <div class="cb-col">
+        <h2>How this was made</h2>
+        <p>
+          Street geometry comes from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, refreshed
+          monthly. Every street is split into straight segments of at least 100&nbsp;m; a segment counts as aligned when
+          its bearing is within 3° of the line of sunrise or sunset on the December solstice, calculated for that spot
+          with <a href="https://rhodesmill.org/pyephem/">PyEphem</a>. Sunrise directions assume a flat horizon: hills
+          and tall buildings shift the real sunrise by up to a few degrees.
+        </p>
+        <p>
+          Churches, temples and other places of worship are also taken from OpenStreetMap. We measure the long axis of
+          each building's footprint and work out the days of the year when the sun rises along it. A footprint can't
+          tell us which end holds the altar, or whether the axis simply follows the plot.
+        </p>
+        <p class="cb-credits">
+          Maps by <a href="https://openfreemap.org/">OpenFreeMap</a> and <a href="https://maplibre.org/">MapLibre</a>.
+          Historical notes come from a sourced research brief; each claim carries a confidence label.
+          Open source at <a href="https://github.com/sztanko/solsticestreets">github.com/sztanko/solsticestreets</a>.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

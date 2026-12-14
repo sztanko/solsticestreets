@@ -1,0 +1,112 @@
+---
+// "Does latitude shape the celebration?" Shared latitude axis (vertical):
+// left, the physics (how much longer the longest day is than the shortest);
+// right, each catalogued tradition placed at its latitude in a column by kind.
+import { TRADITIONS, KIND_LABEL, type Kind } from "./data/traditions";
+import { dayLength, OBLIQUITY } from "./sun";
+
+const W = 1000;
+const H = 640;
+const top = 52;
+const bot = 40;
+const y = (lat: number) => top + ((70 - lat) / 140) * (H - top - bot);
+const f = (n: number) => n.toFixed(1);
+
+// Left panel: the physical curve.
+const L0 = 70;
+const L1 = 340;
+const xh = (h: number) => L0 + (h / 24) * (L1 - L0);
+const curve = Array.from({ length: 141 }, (_, i) => {
+  const lat = 70 - i;
+  const diff = Math.abs(dayLength(lat, OBLIQUITY) - dayLength(lat, -OBLIQUITY));
+  return `${i ? "L" : "M"}${f(xh(diff))},${f(y(lat))}`;
+}).join("");
+const hTicks = [0, 6, 12, 18, 24];
+const latTicks = [60, 40, 20, 0, -20, -40, -60];
+
+// Right panel: columns by kind.
+const kinds: Kind[] = ["fire", "light", "monument", "sky", "return", "modern"];
+const SHORT: Record<Kind, [string, string]> = {
+  fire: ["Midsummer", "fires"], light: ["Midwinter", "light"], monument: ["Monument", "alignments"],
+  sky: ["Stars, moon,", "zenith"], return: ["Sun's", "return"], modern: ["Modern", "creations"],
+};
+const C0 = 420;
+const colW = (W - C0 - 10) / kinds.length;
+const cx = (k: Kind) => C0 + colW * (kinds.indexOf(k) + 0.5);
+// Nudge dots that would overlap within a column.
+const placed: { x: number; y: number }[] = [];
+const dots = TRADITIONS.map((t) => {
+  const baseX = cx(t.kind);
+  const yy = y(t.lat);
+  let dx = 0;
+  for (const step of [0, 13, -13, 26, -26, 39, -39]) {
+    dx = step;
+    if (!placed.some((p) => Math.abs(p.x - (baseX + dx)) < 12 && Math.abs(p.y - yy) < 12)) break;
+  }
+  placed.push({ x: baseX + dx, y: yy });
+  return { t, x: baseX + dx, y: yy };
+});
+const callouts = [
+  { match: "Return of the sun, Ilulissat", text: "Arctic: the first sunrise, not the solstice", dx: -14, anchor: "end" },
+  { match: "Inti Raymi", text: "Inti Raymi: June = winter in Cusco", dx: 14, anchor: "start" },
+  { match: "Chankillo", text: "Chankillo: tropics tracked solstices too", dx: 14, anchor: "start" },
+  { match: "Mesoamerican solar watching", text: "Zenith passage mattered more", dx: 14, anchor: "start" },
+  { match: "Festa Junina / São João", text: "Midsummer fires held in Brazil's winter", dx: -14, anchor: "end" },
+];
+const calls = callouts.flatMap((c) => {
+  const d = dots.find((d) => d.t.name === c.match);
+  return d ? [{ ...c, x: d.x, y: d.y }] : [];
+});
+const seasonClass = (s: string) => (s === "summer" ? "s-summer" : s === "winter" ? "s-winter" : "s-both");
+---
+
+<svg class="cb-chart cd-lat" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="lat-t lat-d">
+  <title id="lat-t">Latitude against the yearly day-length swing, with solstice traditions placed by latitude</title>
+  <desc id="lat-d">The difference between the longest and shortest day grows from zero at the equator to 24 hours at the polar circles. Midsummer fire festivals cluster between 40 and 62 degrees north; above the Arctic Circle the celebrated moment becomes the sun's first return.</desc>
+  <rect x={L0} y={y(70)} width={W - L0 - 10} height={y(66.5) - y(70)} class="band-polar" />
+  <rect x={L0} y={y(-66.5)} width={W - L0 - 10} height={y(-70) - y(-66.5)} class="band-polar" />
+  <rect x={L0} y={y(23.4)} width={W - L0 - 10} height={y(-23.4) - y(23.4)} class="band-tropic" />
+  <g class="gridlines">
+    {latTicks.map((l) => (
+      <g>
+        <line x1={L0} x2={W - 10} y1={f(y(l))} y2={f(y(l))} class={l === 0 ? "zero" : ""} />
+        <text x={L0 - 10} y={f(y(l))} text-anchor="end" dominant-baseline="middle">{l === 0 ? "0°" : `${Math.abs(l)}°${l > 0 ? "N" : "S"}`}</text>
+      </g>
+    ))}
+    {hTicks.map((h) => (
+      <text x={f(xh(h))} y={H - 14} text-anchor="middle">{h} h</text>
+    ))}
+  </g>
+  <text class="band-lab" x={W - 14} y={f(y(68.2))} text-anchor="end" dominant-baseline="middle">Polar circle</text>
+  <text class="band-lab" x={W - 14} y={f(y(21))} text-anchor="end">Tropics</text>
+  <text class="axis-title" x={(L0 + L1) / 2} y="22" text-anchor="middle">Longest minus shortest day</text>
+  <path d={curve} class="cd-curve" />
+  <text class="annot" x={f(xh(8.3) + 18)} y={f(y(50))} dominant-baseline="middle">8 h at 50°</text>
+  <text class="annot" x={f(xh(13) + 18)} y={f(y(60))} dominant-baseline="middle">13 h at 60°</text>
+  <text class="band-lab" x={C0} y={f(y(-58))}>South of the equator the June solstice falls in winter, December in summer</text>
+  <text class="annot" x={f(xh(0) + 10)} y={f(y(0) - 8)}>0 h at the equator</text>
+  {kinds.map((k) => (
+    <text class="axis-title cd-col" x={f(cx(k))} y="14" text-anchor="middle"><tspan x={f(cx(k))}>{SHORT[k][0]}</tspan><tspan x={f(cx(k))} dy="15">{SHORT[k][1]}</tspan></text>
+  ))}
+  <g class="cd-dots">
+    {dots.map((d) => (
+      <circle cx={f(d.x)} cy={f(d.y)} r="6" class={`${seasonClass(d.t.season)} conf-${d.t.conf}`}>
+        <title>{`${d.t.name} — ${d.t.people}, ${Math.abs(d.t.lat)}°${d.t.lat >= 0 ? "N" : "S"} · ${d.t.month === "Other" ? "not on the solstice" : d.t.month + " (local " + d.t.season + ")"}`}</title>
+      </circle>
+    ))}
+  </g>
+  <g class="cd-calls">
+    {calls.map((c) => (
+      <g>
+        <line x1={f(c.x)} y1={f(c.y)} x2={f(c.x + c.dx * 0.7)} y2={f(c.y)} />
+        <text x={f(c.x + c.dx)} y={f(c.y)} text-anchor={c.anchor} dominant-baseline="middle">{c.text}</text>
+      </g>
+    ))}
+  </g>
+</svg>
+<ul class="cd-lat-key">
+  <li><span class="k s-summer"></span>Held in the local summer</li>
+  <li><span class="k s-winter"></span>Held in the local winter</li>
+  <li><span class="k s-both"></span>Both, or not tied to the solstice</li>
+  <li class="muted">Columns: {kinds.map((k) => KIND_LABEL[k]).join(" · ")}</li>
+</ul>

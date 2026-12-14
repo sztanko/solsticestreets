@@ -1,0 +1,141 @@
+---
+import Layout from "../../../concept-d/Layout.astro";
+import Conf from "../../../concept-d/Conf.astro";
+import { cities, ranked, cityFacts, loadSacred, fmtInt, MIN_TOTAL_M } from "../../../concept-d/metrics";
+import { HOOKS, MYTHS } from "../../../concept-d/data/hooks";
+import { SITES } from "../../../concept-d/data/sites";
+import { TRADITIONS } from "../../../concept-d/data/traditions";
+
+const base = import.meta.env.BASE_URL;
+const d = `${base}concept-d/`;
+const all = cities();
+const withData = all.filter((c) => c.hasData);
+const top = ranked();
+// Total aligned street length, from every city's GeoJSON at build time.
+const totals = withData.reduce(
+  (acc, c) => {
+    const h = cityFacts(c.key).head;
+    acc.km += h.alignedKm;
+    acc.streets += h.namedStreets;
+    return acc;
+  },
+  { km: 0, streets: 0 },
+);
+const countries = new Set(all.map((c) => c.country)).size;
+const london = loadSacred("london__united_kingdom")!;
+const lw = london.places.filter((p) => p.kind === "worship");
+
+// December 2026 solstice, computed with PyEphem: ephem.next_solstice('2026/12/1').
+const SOLSTICE_UTC = "2026-12-21T20:50:00Z";
+const solsticeDate = new Date(SOLSTICE_UTC);
+const regions = [...new Set(HOOKS.map((h) => h.region))];
+const cite = `Solstice Streets, https://sztanko.github.io/solsticestreets/, data © OpenStreetMap contributors, accessed ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`;
+const downloads = [
+  { href: `${d}media/walking-sunrise.svg`, label: "“The walking sunrise” illustration (animated SVG)" },
+  ...top.slice(0, 3).map((c) => ({ href: `${d}media/rose-${c.key}.svg`, label: `Street-bearing rose: ${c.name}` })),
+  { href: `${d}media/rose-london__united_kingdom.svg`, label: "Street-bearing rose: London" },
+  { href: `${d}media/rose-new_york_city_city__united_states.svg`, label: "Street-bearing rose: New York" },
+];
+---
+
+<Layout title="For journalists — Solstice Streets" description="Key numbers, story angles and fact-checks for solstice-day coverage." active="press">
+  <main class="cd-press">
+    <header class="cb-city-head">
+      <p class="cb-kicker">Press kit · free to use with credit</p>
+      <h1>Writing about the solstice? Start here.</h1>
+      <p class="cb-dek">
+        Solstice Streets maps which streets, in {fmtInt(all.length)} cities worldwide, line up with the sunrise and
+        sunset on the December solstice — and which churches and temples do. Most aligned streets turn out to be
+        geometry and good planning, not ancient intent. The interesting question is what's left over: the buildings and
+        places that geometry alone can't explain. Every historical claim below carries a confidence label and a source.
+      </p>
+    </header>
+
+    <section class="cd-press-when">
+      <div>
+        <p class="cd-label">The December solstice</p>
+        <p class="cd-when">{solsticeDate.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}, 20:50 UTC</p>
+        <p class="cd-muted">Computed with PyEphem. Convert to your local time: in New York it is 15:50 the same day; in Sydney 07:50 on 22 December. Sunrise alignments are best on the mornings closest to it — the sun barely moves for several days.</p>
+      </div>
+    </section>
+
+    <section class="cd-numbers">
+      <div><span class="n">{fmtInt(all.length)}</span><span>cities in {countries} countries</span></div>
+      <div><span class="n">{fmtInt(totals.km)}</span><span>km of street within 3° of a solstice line</span></div>
+      <div><span class="n">{fmtInt(totals.streets)}</span><span>named streets that face the solstice sun</span></div>
+      <div><span class="n">{SITES.length}</span><span>ancient and sacred sites, each with a confidence label</span></div>
+      <div><span class="n">{TRADITIONS.length}</span><span>solstice traditions catalogued by latitude</span></div>
+      <div><span class="n">{fmtInt(lw.length)}</span><span>London places of worship measured for orientation</span></div>
+    </section>
+
+    <section class="cb-story">
+      <h2 class="cb-h2">Most solstice-aligned cities</h2>
+      <p class="cd-muted">Alignment index = street length within 3° of the sun's lines ÷ what a random street grid would give. Only cities with at least {MIN_TOTAL_M / 1000} km of streets are ranked.</p>
+      <ol class="cd-toplist">
+        {top.slice(0, 10).map((c) => (
+          <li><a href={`${d}cities/${c.key}/`}>{c.name}</a>, {c.country} <span>{c.index!.toFixed(2)}×</span></li>
+        ))}
+      </ol>
+      <h2 class="cb-h2">Three quotable findings</h2>
+      <ul class="cd-quotes">
+        <li>“Most solstice streets are geometry, not devotion. Near 55° north — Copenhagen, Edinburgh — a sensible diagonal street grid <em>is</em> a solstice grid.”</li>
+        <li>“London's churches face due east far more often than chance — but they face the solstice sunrise no more than chance would predict.”</li>
+        <li>“The farther from the equator, the bigger the solstice party: a fair pattern, grounded in physics, but nobody has tested it statistically.”</li>
+      </ul>
+    </section>
+
+    <section class="cd-angles">
+      <div class="cb-section-head">
+        <h2 class="cb-h2">Story angles by region</h2>
+        <p>Each one sourced. Labels: <Conf c="established" /> <Conf c="debated" /> <Conf c="weak" /></p>
+      </div>
+      {regions.map((r) => (
+        <div class="cd-region">
+          <h3>{r}</h3>
+          <ul>
+            {HOOKS.filter((h) => h.region === r).map((h) => (
+              <li>
+                <strong>{h.title}.</strong> {h.body} <Conf c={h.conf} />{" "}
+                <a class="cd-src" href={h.src.startsWith("#") ? `${d}${h.src}` : h.src}>{h.src.startsWith("#") ? "our calculation" : "source"}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+
+    <section class="cb-story">
+      <h2 class="cb-h2">Myth check</h2>
+      <table class="cd-myths">
+        <thead><tr><th>Claim</th><th>Verdict</th></tr></thead>
+        <tbody>
+          {MYTHS.map((m) => (
+            <tr><td>{m.claim}</td><td><span class={`cd-verdict v-${m.tag}`}>{m.tag === "wrong" ? "Wrong" : m.tag === "weak" ? "Weak" : m.tag === "debated" ? "Debated" : "Imprecise"}</span> {m.verdict}</td></tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2 class="cb-h2">Method and limits, in plain language</h2>
+      <ul class="cd-limits">
+        <li><strong>Data.</strong> Streets and buildings come from OpenStreetMap, refreshed monthly. Coverage varies by city.</li>
+        <li><strong>What counts as aligned.</strong> A straight street segment at least 100 m long whose bearing is within 3° of the line of sunrise or sunset on the December solstice.</li>
+        <li><strong>Flat horizon.</strong> Sun directions assume a flat horizon. Hills and tall buildings move the real sunrise by up to a few degrees, so check on the ground.</li>
+        <li><strong>Chance.</strong> A street with a random bearing has about a 4.4% chance of falling within 2° of a solstice line; big cities have hundreds by chance alone. Our alignment index is measured against that baseline.</li>
+        <li><strong>Buildings.</strong> For places of worship we measure the long axis of the footprint. A footprint can't tell which end holds the altar, or whether the axis simply follows the plot or the street.</li>
+        <li><strong>History.</strong> Claims about ancient sites and traditions come from a research brief with sources; we label each as well established, debated or a popular claim.</li>
+      </ul>
+
+      <h2 class="cb-h2">Images</h2>
+      <ul class="cd-downloads">
+        {downloads.map((x) => <li><a href={x.href} download>{x.label}</a></li>)}
+      </ul>
+      <p class="cd-muted">Free to reproduce with credit. Map screenshots must also credit © OpenStreetMap contributors and OpenFreeMap.</p>
+
+      <h2 class="cb-h2">How to cite</h2>
+      <p class="cd-cite">{cite}</p>
+
+      <h2 class="cb-h2">Contact</h2>
+      <p><a href="mailto:sztanko@gmail.com">sztanko@gmail.com</a> — happy to run the numbers for a specific city.</p>
+    </section>
+  </main>
+</Layout>

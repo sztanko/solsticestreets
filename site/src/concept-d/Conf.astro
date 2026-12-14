@@ -1,0 +1,16 @@
+---
+// Small confidence label carried over from the research briefs.
+import type { Confidence } from "./data/sites";
+interface Props {
+  c: Confidence;
+}
+const { c } = Astro.props;
+const label = { established: "Well established", debated: "Debated", weak: "Popular claim" }[c];
+const tip = {
+  established: "Accepted by heritage bodies or mainstream scholarship",
+  debated: "Published, but intent, precision or dating is contested",
+  weak: "Mostly popular or single-author claims, little independent testing",
+}[c];
+---
+
+<span class={`cd-conf cd-conf-${c}`} title={tip}>{label}</span>

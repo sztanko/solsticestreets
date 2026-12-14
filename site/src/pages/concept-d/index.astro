@@ -1,0 +1,288 @@
+---
+import Layout from "../../concept-d/Layout.astro";
+import Conf from "../../concept-d/Conf.astro";
+import Search from "../../concept-d/Search.astro";
+import LatitudeChart from "../../concept-d/LatitudeChart.astro";
+import Charts from "../../concept-b/Charts.astro";
+import Rose from "../../concept-b/Rose.astro";
+import { citySummaries } from "../../concept-b/data";
+import { cities, ranked, loadSacred, fmtInt, MIN_TOTAL_M } from "../../concept-d/metrics";
+import { walkingSunriseSvg } from "../../concept-d/sun";
+import { SITES, NOT_SOLSTICE, EVENT_LABEL } from "../../concept-d/data/sites";
+import { TRADITIONS } from "../../concept-d/data/traditions";
+import { loadStats, BASEMAP_STYLE } from "../../lib/cities";
+
+const base = import.meta.env.BASE_URL;
+const d = `${base}concept-d/`;
+const all = cities();
+const top = ranked();
+const leaders = top.slice(0, 8);
+const countries = new Set(all.map((c) => c.country)).size;
+
+// "What geometry can't explain": honest numbers from the London footprints.
+const london = loadSacred("london__united_kingdom")!;
+const worship = london.places.filter((p) => p.kind === "worship");
+const pct = (n: number) => `${((100 * n) / worship.length).toFixed(1)}%`;
+const eqRatio = (lEqCount: number) => (lEqCount / worship.length / (6 / 180)).toFixed(1);
+const lSol = worship.filter((p) => p.solstice).length;
+const lEq = worship.filter((p) => p.equinox).length;
+const baptist = worship.filter((p) => p.name && /john the baptist/i.test(p.name));
+const baptistMidsummer = baptist.filter((p) => p.which === "summer").length;
+const valletta = loadSacred("valetta__malta")!;
+const pick = (s: typeof london, name: string) => s.places.find((p) => p.name === name)!;
+const examples = [
+  { p: pick(london, "Saint George's Cathedral"), city: "London", key: "london__united_kingdom", label: "St George's Cathedral, Southwark" },
+  { p: pick(valletta, "Knisja ta’ San Nikola"), city: "Mdina, Malta", key: "valetta__malta", label: "St Nicholas Chapel, Mdina" },
+  { p: pick(london, "St John's Hyde Park"), city: "London", key: "london__united_kingdom", label: "St John's, Hyde Park Crescent" },
+];
+
+// Sites for the world map (inlined; small).
+const mapSites = SITES.map((s) => ({ ...s, eventLabel: EVENT_LABEL[s.event] }));
+const searchIndex = all.map((c) => ({ k: c.key, n: c.name, c: c.country, i: c.index == null ? null : Math.round(c.index * 100) / 100 }));
+
+// Country index (concept B).
+const byCountry = new Map<string, typeof all>();
+for (const c of [...all].sort((a, b) => a.name.localeCompare(b.name))) {
+  if (!byCountry.has(c.country)) byCountry.set(c.country, []);
+  byCountry.get(c.country)!.push(c);
+}
+const groups = [...byCountry.entries()].sort(([a], [b]) => a.localeCompare(b));
+const letters = [...new Set(groups.map(([c]) => c[0].toUpperCase()))];
+const bCities = citySummaries().filter((c) => c.hasData);
+const hero = walkingSunriseSvg({ lat: 51.5, place: "London", id: "hero" });
+---
+
+<Layout title="Solstice Streets — where the sun, the street and the sacred line up" active="story">
+  <main>
+    <section class="cd-hero">
+      <div class="cd-hero-text">
+        <p class="cb-kicker">21 December · Streets, temples and the sun</p>
+        <h1>Some places were built for the sun. Most just happen to face it.</h1>
+        <p class="cb-dek">
+          Five thousand years ago people aimed tombs and temples at the solstice sunrise. Today, thousands of ordinary
+          streets point the same way. This is a guide to telling the two apart — and to finding the places in your own
+          city that geometry alone can't explain.
+        </p>
+      </div>
+      <figure class="cd-hero-art">
+        <Fragment set:html={hero} />
+        <figcaption>
+          Sunrise through one year at London's latitude, computed for each day. The street points at the
+          midwinter standstill; it lights up only for a few days around 21 December.
+        </figcaption>
+      </figure>
+    </section>
+
+    <article class="cb-story" id="story">
+      <p class="cb-kicker cd-chapter">Chapter 1</p>
+      <h2 class="cb-h2">Why the solstice mattered</h2>
+      <p class="cb-dropcap">
+        Watch the sunrise for a year and it walks. In summer it comes up far to the north-east, in winter far to the
+        south-east, and in between it moves quickly. At each end it slows, seems to pause for several days, and turns
+        back. The Latin name says exactly that: <em>sol</em>, sun, and <em>sistere</em>, to stand still. <Conf c="established" />
+      </p>
+      <p>
+        That pause made the solstices the easiest dates in the year to fix with a stone, a post or a notch on the
+        skyline. The equinox has no visible stop; it has to be computed. So prehistoric markers cluster at the
+        solstices, and calendars were reset by them: at Chankillo in Peru a row of thirteen towers tracks the whole year
+        to within two or three days, and China's Gaocheng tower measured the solstice shadow to fix the calendar of 1281. <Conf c="established" />
+      </p>
+      <p>
+        Many monuments that face the midwinter sun are tombs — Newgrange, Maeshowe, Clava, Dowth. That light entering a
+        house of the dead on the darkest day meant renewal is a common reading, but it is speculation: the builders left
+        no texts. <Conf c="debated" /> Better grounded is the feasting. Pig teeth from Durrington Walls, next to
+        Stonehenge, show animals slaughtered at midwinter. <Conf c="established" />
+      </p>
+      <p>
+        Later, rulers used the sky. A Roman calendar of AD 354 marks 25 December — Rome's conventional solstice date —
+        as the birthday of “the Unconquered”, and holds the earliest record of Christmas on the same day. Whether one
+        borrowed from the other is still argued. <Conf c="debated" /> In Beijing, the emperor's own winter-solstice
+        sacrifice at the Temple of Heaven was the state's highest rite. <Conf c="established" />
+      </p>
+    </article>
+
+    <section class="cd-wide" id="sites">
+      <div class="cb-section-head">
+        <p class="cb-kicker cd-chapter">Chapter 2</p>
+        <h2 class="cb-h2">Where people aimed at the solstice</h2>
+        <p>{SITES.length} sites on six continents. Click a marker for what lines up, and how sure we are.</p>
+      </div>
+      <div class="cd-sites-grid">
+        <div id="cd-sites-map" class="cd-map" data-style={BASEMAP_STYLE}></div>
+        <aside class="cd-mythbox">
+          <h3>Famous, but not the solstice</h3>
+          <ul>
+            {NOT_SOLSTICE.map((m) => (
+              <li><strong>{m.name}.</strong> {m.fact} <a href={m.src} class="cd-src">source</a></li>
+            ))}
+          </ul>
+          <p class="cd-legend">
+            <span><i class="cd-pin cd-pin-established"></i>Well established</span>
+            <span><i class="cd-pin cd-pin-debated"></i>Debated</span>
+            <span><i class="cd-pin cd-pin-weak"></i>Popular claim</span>
+          </p>
+        </aside>
+      </div>
+      <script type="application/json" id="cd-sites-data" set:html={JSON.stringify(mapSites)} />
+    </section>
+
+    <article class="cb-story">
+      <p class="cb-kicker cd-chapter">Chapter 3</p>
+      <h2 class="cb-h2">Does latitude shape the celebration?</h2>
+      <p>
+        Near the equator the longest and shortest days differ by minutes. At 50° north the gap is eight hours; at 60°
+        it is thirteen. The cultures that make the solstice itself a great public festival — all-night midsummer fires,
+        midwinter festivals of light — cluster where that swing is steep. Above the Arctic Circle the solstice is a day
+        of darkness, and the moment people celebrate becomes the sun's first return: Ilulissat in Greenland marks it on
+        13 January. <Conf c="established" />
+      </p>
+      <p>
+        It is a fair pattern, not a law. Nobody has tested it statistically. <Conf c="debated" /> The tropics did watch the
+        solstices — the sunrise still swings 47° along the horizon at the equator, and Chankillo sits at 9.6° south —
+        but there the zenith passage, the rains and the stars often mattered more. And culture travels: Brazil holds
+        Portuguese midsummer bonfires in its winter, and Inti Raymi in Cusco is a <em>winter</em> festival.
+      </p>
+    </article>
+    <figure class="cb-figure cd-figure-wide">
+      <figcaption class="cb-fig-head">
+        <span class="cb-fig-no">Fig. 1</span>
+        <strong>Where the day-length swing is steep, the solstice becomes a festival</strong>
+        <span>{TRADITIONS.length} traditions from the research catalogue, placed at their latitude. Hover a dot for its name. The catalogue leans European: folklore there was written down.</span>
+      </figcaption>
+      <LatitudeChart />
+    </figure>
+
+    <article class="cb-story">
+      <p class="cb-kicker cd-chapter">Chapter 4</p>
+      <h2 class="cb-h2">Coincidence or design?</h2>
+      <p>
+        Here is the twist. When we measured every street in {fmtInt(all.length)} cities, most of the “solstice streets”
+        turned out to be geometry, not devotion. A street with a random bearing has about a 4.4% chance of falling within
+        2° of a solstice line, so a city with ten thousand streets has hundreds of them by chance alone. <span class="cd-calc">our calculation</span>
+      </p>
+      <p>
+        Practical planning adds more. Grids are often rotated diagonally so that every façade gets some sun — that was
+        Cerdà's stated reason for tilting Barcelona's Eixample 45°. <Conf c="established" /> And near 55° north, in
+        Copenhagen or Edinburgh, the two solstice lines cross at almost exactly 90°: a sensible diagonal grid there <em>is</em>
+        a solstice grid. <span class="cd-calc">our calculation</span> Most cities in our data sit close to what chance predicts.
+      </p>
+    </article>
+    <figure class="cb-figure">
+      <figcaption class="cb-fig-head">
+        <span class="cb-fig-no">Fig. 2</span>
+        <strong>Most cities sit near chance; a few lean hard towards the sun</strong>
+        <span>Number of cities by alignment index: street length within 3° of the sun's lines, divided by what a random grid would give.</span>
+      </figcaption>
+      <Charts kind="index" cities={bCities} />
+    </figure>
+
+    <section class="cd-sacred" id="sacred">
+      <div class="cb-story">
+        <p class="cb-kicker cd-chapter">Chapter 5</p>
+        <h2 class="cb-h2">What geometry can't explain</h2>
+        <p>
+          A street grid answers to surveyors and sunlight. A church, a temple or a chapel answers to something else. So
+          we measured the long axis of {fmtInt(worship.length)} places of worship in London and worked out the days on
+          which the sun rises straight along each one.
+        </p>
+        <p>
+          The result is a good corrective. London's places of worship face due east {eqRatio(lEq)} times as often as
+          chance would give ({pct(lEq)} within 3°, against 3.3%) — the old rule of “orienting” a church. But they face a
+          solstice line no more than chance ({pct(lSol)}, against 6.7%). Of {baptist.length} churches dedicated to St John
+          the Baptist, whose feast sits on the old midsummer, {baptistMidsummer} face the midsummer sunrise. That is more
+          than chance would predict, and far too few to prove anything. The idea that churches face sunrise on their
+          saint's day is mostly unsupported by large surveys. <Conf c="debated" />
+        </p>
+        <p>
+          So treat the dates as questions, not answers. When a building's axis meets the sunrise on a particular day, ask
+          whose day it is. Here are three to start with:
+        </p>
+      </div>
+      <ol class="cd-examples">
+        {examples.map(({ p, city, key, label }) => (
+          <li>
+            <span class="cd-ex-sun" data-which={p.which}>{p.which === "winter" ? "Midwinter sunrise" : "Midsummer sunrise"}</span>
+            <h3>{label}</h3>
+            <p class="cd-ex-meta">{city}{p.built ? ` · built ${p.built}` : ""} · axis {p.bearing.toFixed(1)}°</p>
+            <p>The sun rises along its axis on <strong>{(p.which === "winter" ? [...p.sunrise_days].reverse() : p.sunrise_days).join(" and ")}</strong>.</p>
+            <a href={`${d}cities/${key}/?tab=sacred`}>See it on the map →</a>
+          </li>
+        ))}
+      </ol>
+      <div class="cb-story">
+        <div class="cd-test">
+          <h3>A four-point test for your own discoveries</h3>
+          <ol>
+            <li><strong>Precise</strong> — within about 1°, checked against the real horizon, not a flat one.</li>
+            <li><strong>Singular</strong> — one axis or building, not a whole grid.</li>
+            <li><strong>Pointing at a moment that matters</strong> — a viewing point, a window, a threshold, a tomb.</li>
+            <li><strong>Backed by something</strong> — a text, a festival, a dedication or a founding date.</li>
+          </ol>
+          <p>Newgrange's roof-box and Aosta's founding axis pass it. A diagonal grid at 52° north does not.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cd-atlas" id="atlas">
+      <div class="cb-section-head">
+        <p class="cb-kicker cd-chapter">The atlas</p>
+        <h2 class="cb-h2">Find your city</h2>
+        <p>{fmtInt(all.length)} cities in {countries} countries. Old and sacred places are mapped for London and Valletta so far.</p>
+      </div>
+      <Search big placeholder="Search a city or country…" />
+      <script type="application/json" id="cd-cities" set:html={JSON.stringify(searchIndex)} />
+
+      <h3 class="cd-sub">Most aligned with the solstice</h3>
+      <p class="cd-sub-note">Cities with at least {MIN_TOTAL_M / 1000} km of streets, so a handful of roads can't top the list.</p>
+      <ol class="cb-cards cd-cards">
+        {leaders.map((c, i) => (
+          <li>
+            <a href={`${d}cities/${c.key}/`}>
+              <span class="rank">{i + 1}</span>
+              <Rose stats={loadStats(c.key)} size={160} compact />
+              <span class="name">{c.name}</span>
+              <span class="country">{c.country}</span>
+              <span class="idx"><b>{c.index!.toFixed(1)}×</b> chance</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+
+      <div class="cb-finder cd-finder">
+        <nav class="cb-letters" aria-label="Jump to country">
+          {letters.map((l) => <a href={`#cd-${l}`}>{l}</a>)}
+        </nav>
+        <div class="cb-index">
+          {groups.map(([country, list], gi) => (
+            <section class="cb-country" id={gi === 0 || groups[gi - 1][0][0] !== country[0] ? `cd-${country[0].toUpperCase()}` : undefined} data-country={country.toLowerCase()}>
+              <h3>{country}</h3>
+              <ul>
+                {list.map((c) => (
+                  <li data-name={c.name.toLowerCase()}>
+                    <a href={`${d}cities/${c.key}/`}>{c.name}</a>
+                    {c.index != null && c.index >= 1.5 && <span class="dot" title={`${c.index.toFixed(1)}× chance`}></span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+        <button type="button" id="cb-more" class="cb-fly cb-show-all">Show all {fmtInt(all.length)} cities</button>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<script>
+  import { initHero } from "../../concept-d/hero";
+  import { initSitesMap } from "../../concept-d/sitesmap";
+  initHero(document.querySelector<SVGSVGElement>(".cd-hero svg.ws")!);
+  initSitesMap(document.getElementById("cd-sites-map")!, JSON.parse(document.getElementById("cd-sites-data")!.textContent!));
+  // The country index starts folded on small screens.
+  const unfold = () => {
+    document.querySelector(".cb-index")?.classList.add("open");
+    document.getElementById("cb-more")?.remove();
+  };
+  document.getElementById("cb-more")?.addEventListener("click", unfold);
+  document.querySelectorAll(".cb-letters a").forEach((a) => a.addEventListener("click", unfold));
+</script>
