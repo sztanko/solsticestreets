@@ -1,6 +1,7 @@
 name: build_site
 
 on:
+  workflow_dispatch: # rebuild on demand: gh workflow run build_site.yaml
   push:
     branches: master
     paths:
