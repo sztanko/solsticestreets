@@ -1,0 +1,91 @@
+---
+import Layout from "../../concept-a/Layout.astro";
+import Brand from "../../concept-a/Brand.astro";
+import Search from "../../concept-a/Search.astro";
+import { citySummaries, fmtIndex } from "../../concept-a/metrics";
+import { BASEMAP_STYLE } from "../../lib/cities";
+
+const base = import.meta.env.BASE_URL;
+const cities = citySummaries();
+const ranked = cities
+  .filter((c) => c.index != null)
+  .sort((a, b) => b.index! - a.index!)
+  .slice(0, 30);
+const top = ranked[0]?.index ?? 1;
+const barWidth = (i: number | null) => `${(((i ?? 0) / top) * 100).toFixed(1)}%`;
+
+// Inline index: feeds both the map dots and the search box.
+const data = cities.map((c) => ({
+  k: c.key,
+  n: c.name,
+  c: c.country,
+  i: c.index == null ? null : Math.round(c.index * 100) / 100,
+  x: Math.round(((c.bb[0][0] + c.bb[1][0]) / 2) * 1e4) / 1e4,
+  y: Math.round(((c.bb[0][1] + c.bb[1][1]) / 2) * 1e4) / 1e4,
+}));
+---
+
+<Layout title="Solstice Streets — which streets face the solstice sun?">
+  <div id="map" class="atlas-map" data-style={BASEMAP_STYLE} data-base={base}></div>
+  <script type="application/json" id="atlas-cities" set:html={JSON.stringify(data)} />
+
+  <header class="topbar">
+    <Brand />
+    <nav class="topnav">
+      <a href="#about" class="ghost-btn" data-open-about>About</a>
+      <a class="ghost-btn" href="https://github.com/sztanko/solsticestreets">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Which streets in your city face the solstice sun?</h1>
+    <p class="tagline">Streets that line up with sunrise and sunset on the December solstice, in {cities.length} cities.</p>
+    <Search />
+    <details class="explainer" id="about">
+      <summary>What is this?</summary>
+      <p>
+        At Stonehenge the stones line up with the sunrise on the solstice. Plenty of ordinary streets do too, by
+        design or by chance. We checked every street in {cities.length} cities against the direction of the sun on
+        the December solstice; pick a city to see the ones that line up within 3°.
+      </p>
+    </details>
+  </section>
+
+  <details class="rank-panel" open>
+    <summary>
+      <span class="panel-title">Most solstice-aligned cities</span>
+      <span class="chev" aria-hidden="true"></span>
+    </summary>
+    <p class="panel-sub">
+      Alignment index: street length within 3° of the sun's axes, compared with chance. <strong>1.00×</strong> = chance.
+    </p>
+    <ol class="rank-list">
+      {
+        ranked.map((c, n) => (
+          <li>
+            <a href={`${base}concept-a/cities/${c.key}/`} data-key={c.key}>
+              <span class="rank-n">{n + 1}</span>
+              <span class="rank-city">
+                <span class="rank-name">{c.name}</span>
+                <span class="rank-country">{c.country}</span>
+              </span>
+              <span class="rank-bar" style={{ "--w": barWidth(c.index) }}></span>
+              <span class="rank-index">{fmtIndex(c.index)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </details>
+
+  <div class="map-legend" aria-label="Legend">
+    <span class="legend-title">Alignment index</span>
+    <div class="legend-ramp"></div>
+    <div class="legend-ticks"><span>0.5×</span><span>1×</span><span>1.5×</span><span>2×+</span></div>
+  </div>
+</Layout>
+
+<script>
+  import { initHomeMap } from "../../concept-a/home";
+  initHomeMap(document.getElementById("map")!, JSON.parse(document.getElementById("atlas-cities")!.textContent!));
+</script>

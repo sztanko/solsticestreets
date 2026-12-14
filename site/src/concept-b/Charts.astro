@@ -1,0 +1,130 @@
+---
+// The two explanatory figures on the home page, rendered to static SVG.
+//   kind="azimuth": latitude vs. how far south of east the midwinter sun rises
+//   kind="index":   distribution of the alignment index across cities
+import type { CitySummary } from "./data";
+
+type Label = { key: string; label: string; pos: "left" | "right" | "below" };
+interface Props {
+  kind: "azimuth" | "index";
+  cities: CitySummary[];
+  highlight?: readonly Label[];
+}
+const { kind, cities, highlight = [] } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const W = 960;
+const H = 440;
+const m = { t: 24, r: 24, b: 52, l: 56 };
+const iw = W - m.l - m.r;
+const ih = H - m.t - m.b;
+const f = (n: number) => n.toFixed(1);
+const lin = (d0: number, d1: number, r0: number, r1: number) => (v: number) => r0 + ((v - d0) / (d1 - d0)) * (r1 - r0);
+
+// ---- figure 1 ----
+const xLat = lin(-50, 70, 0, iw);
+const ySouth = lin(15, 62, ih, 0);
+const pts = cities.map((c) => ({ c, x: xLat(c.lat), y: ySouth(c.sunrise - 90) }));
+const latTicks = [-40, -20, 0, 20, 40, 60];
+const southTicks = [20, 30, 40, 50, 60];
+const labelled = highlight.flatMap((h) => {
+  const p = pts.find((p) => p.c.key === h.key);
+  if (!p) return [];
+  const [dx, dy, anchor] =
+    h.pos === "left" ? [-11, 4, "end"] : h.pos === "right" ? [11, 4, "start"] : [0, 24, "middle"];
+  return [{ ...p, label: h.label, lx: p.x + dx, ly: p.y + dy, anchor }];
+});
+
+// ---- figure 2 ----
+const BIN = 0.25;
+const MAXI = 4;
+const nb = MAXI / BIN + 1; // last bin collects everything >= MAXI
+const counts = new Array(nb).fill(0);
+for (const c of cities) counts[Math.min(nb - 1, Math.floor(c.index / BIN))]++;
+const maxCount = Math.max(...counts);
+const xIdx = lin(0, MAXI + BIN, 0, iw);
+const yCount = lin(0, maxCount, ih, 0);
+const bw = xIdx(BIN) - xIdx(0);
+const above = cities.filter((c) => c.index >= 1.5).length;
+---
+
+{kind === "azimuth" ? (
+  <svg class="cb-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="fig1-title">
+    <title id="fig1-title">Latitude against how far south of east the sun rises on the December solstice, one dot per city</title>
+    <g transform={`translate(${m.l},${m.t})`}>
+      <g class="gridlines">
+        {southTicks.map((t) => (
+          <g>
+            <line x1="0" x2={iw} y1={f(ySouth(t))} y2={f(ySouth(t))} />
+            <text x="-10" y={f(ySouth(t))} text-anchor="end" dominant-baseline="middle">{t}°</text>
+          </g>
+        ))}
+        {latTicks.map((t) => (
+          <text x={f(xLat(t))} y={ih + 22} text-anchor="middle">{t === 0 ? "Equator" : `${Math.abs(t)}°${t > 0 ? "N" : "S"}`}</text>
+        ))}
+        <line class="zero" x1={f(xLat(0))} x2={f(xLat(0))} y1="0" y2={ih} />
+      </g>
+      <text class="axis-title" x={iw} y={ih + 44} text-anchor="end">Latitude →</text>
+      <text class="axis-title" x="-46" y="-10">Sunrise, degrees south of due east</text>
+      <g class="dots">
+        {pts.map((p) => (
+          <a href={`${base}concept-b/cities/${p.c.key}/`}>
+            <circle cx={f(p.x)} cy={f(p.y)} r="4">
+              <title>{`${p.c.name}, ${p.c.country}: sunrise at ${p.c.sunrise.toFixed(1)}°`}</title>
+            </circle>
+          </a>
+        ))}
+      </g>
+      <g class="labels">
+        {labelled.map((p) => (
+          <g>
+            <circle class="hl" cx={f(p.x)} cy={f(p.y)} r="5.5" />
+            <text x={f(p.lx)} y={f(p.ly)} text-anchor={p.anchor}>{p.label}</text>
+          </g>
+        ))}
+      </g>
+    </g>
+  </svg>
+) : (
+  <svg class="cb-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="fig2-title">
+    <title id="fig2-title">Number of cities by alignment index</title>
+    <g transform={`translate(${m.l},${m.t})`}>
+      <g class="gridlines">
+        {Array.from({ length: Math.floor(maxCount / 100) + 1 }, (_, i) => i * 100).map((t) => (
+          <g>
+            <line x1="0" x2={iw} y1={f(yCount(t))} y2={f(yCount(t))} />
+            <text x="-10" y={f(yCount(t))} text-anchor="end" dominant-baseline="middle">{t}</text>
+          </g>
+        ))}
+        {[0, 1, 2, 3, 4].map((t) => (
+          <text x={f(xIdx(t))} y={ih + 22} text-anchor="middle">{t === MAXI ? `${t}×+` : `${t}×`}</text>
+        ))}
+      </g>
+      <g class="bars">
+        {counts.map((n, i) =>
+          n > 0 ? (
+            <rect
+              class:list={{ over: i * BIN >= 1.5 }}
+              x={f(xIdx(i * BIN) + 1)}
+              y={f(yCount(n))}
+              width={f(bw - 2)}
+              height={f(ih - yCount(n))}
+              rx="2"
+            >
+              <title>{`${n} cities with an index of ${(i * BIN).toFixed(2)}${i === nb - 1 ? "+" : `–${((i + 1) * BIN).toFixed(2)}`}`}</title>
+            </rect>
+          ) : null,
+        )}
+      </g>
+      <g class="chance">
+        <line x1={f(xIdx(1))} x2={f(xIdx(1))} y1="-8" y2={ih} />
+        <text x={f(xIdx(1) + 8)} y="4">What chance alone would give</text>
+      </g>
+      <text class="annot" x={f(xIdx(1.5) + 8)} y={f(yCount(maxCount * 0.45))}>
+        <tspan x={f(xIdx(2.1))}>{above} cities score 1.5× or more —</tspan>
+        <tspan x={f(xIdx(2.1))} dy="1.3em">their grids lean towards the sun</tspan>
+      </text>
+      <text class="axis-title" x={iw} y={ih + 44} text-anchor="end">Alignment index →</text>
+      <text class="axis-title" x="-46" y="-10">Cities</text>
+    </g>
+  </svg>
+)}

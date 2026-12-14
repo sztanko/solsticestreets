@@ -1,0 +1,92 @@
+---
+// Editorial street-bearing rose: static SVG built at render time.
+// `compact` drops labels for use as a small multiple.
+import type { CityStats } from "../lib/cities";
+import { sunsetAzimuth } from "./data";
+
+interface Props {
+  stats: CityStats;
+  size?: number;
+  compact?: boolean;
+}
+const { stats, size = 520, compact = false } = Astro.props;
+const pad = compact ? 4 : 100; // room for the axis labels outside the ring
+const r = size / 2 - pad;
+const hist = stats.street_histogram;
+const max = Math.max(...hist, 1);
+const step = Math.PI / 180;
+const f = (n: number) => n.toFixed(1);
+// Bearing in radians (clockwise from north) -> SVG x/y.
+const xy = (radius: number, az: number): [number, number] => [
+  radius * Math.sin(az),
+  -radius * Math.cos(az),
+];
+// sqrt scale so the rose's area, not its radius, tracks street length.
+const R = (len: number) => Math.sqrt(len / max) * r;
+
+const wedges = hist
+  .map((len, i) => {
+    if (len <= 0) return "";
+    const rr = R(len);
+    const [x0, y0] = xy(rr, i * step);
+    const [x1, y1] = xy(rr, (i + 1) * step);
+    return `M0,0L${f(x0)},${f(y0)}A${f(rr)},${f(rr)} 0 0 1 ${f(x1)},${f(y1)}Z` +
+      `M0,0L${f(-x0)},${f(-y0)}A${f(rr)},${f(rr)} 0 0 1 ${f(-x1)},${f(-y1)}Z`;
+  })
+  .join("");
+
+const sunrise = stats.sun_azimuths[0];
+const sunset = sunsetAzimuth(stats);
+const axes = [
+  { az: sunrise, cls: "sunrise", label: "Midwinter sunrise", back: "Midsummer sunset" },
+  { az: sunset, cls: "sunset", label: "Midwinter sunset", back: "Midsummer sunrise" },
+].map((a) => {
+  const rad = (a.az * Math.PI) / 180;
+  const [x, y] = xy(r + 8, rad);
+  const [lx, ly] = xy(r + 22, rad);
+  const [bx, by] = xy(r + 22, rad + Math.PI);
+  return { ...a, x, y, lx, ly, bx, by };
+});
+const anchor = (x: number) => (x > 8 ? "start" : x < -8 ? "end" : "middle");
+const rings = [0.25, 0.5, 0.75, 1];
+const spokes = Array.from({ length: 12 }, (_, i) => xy(r, (i * 30 * Math.PI) / 180));
+const cardinals: [string, number][] = [["N", 0], ["E", 90], ["S", 180], ["W", 270]];
+---
+
+<svg
+  class:list={["cb-rose", { compact }]}
+  viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`}
+  role="img"
+  aria-label={`Rose of street bearings with the midwinter sunrise at ${Math.round(sunrise)} degrees and sunset at ${Math.round(sunset)} degrees`}
+>
+  <g class="grid">
+    {rings.map((k) => <circle r={f(r * k)} />)}
+    {spokes.map(([x, y]) => <line x1="0" y1="0" x2={f(x)} y2={f(y)} />)}
+  </g>
+  <path class="wedges" d={wedges} />
+  {axes.map((a) => (
+    <g class={`axis ${a.cls}`}>
+      <line x1={f(-a.x)} y1={f(-a.y)} x2={f(a.x)} y2={f(a.y)} />
+      <circle class="sun" cx={f(a.x)} cy={f(a.y)} r={compact ? 3 : 6} />
+      {!compact && (
+        <>
+          <text x={f(a.lx)} y={f(a.ly)} text-anchor={anchor(a.lx)} dominant-baseline="middle">
+            <tspan class="lbl">{a.label}</tspan>
+            <tspan class="deg" x={f(a.lx)} dy="1.25em">{Math.round(a.az)}°</tspan>
+          </text>
+          <text class="back" x={f(a.bx)} y={f(a.by)} text-anchor={anchor(a.bx)} dominant-baseline="middle">
+            {a.back}
+          </text>
+        </>
+      )}
+    </g>
+  ))}
+  {!compact &&
+    cardinals.map(([t, az]) => {
+      const [x, y] = xy(r + 14, (az * Math.PI) / 180);
+      const skip = axes.some((a) => Math.abs(a.lx - x) < 60 && Math.abs(a.ly - y) < 30);
+      return skip ? null : (
+        <text class="cardinal" x={f(x)} y={f(y)} text-anchor="middle" dominant-baseline="middle">{t}</text>
+      );
+    })}
+</svg>
