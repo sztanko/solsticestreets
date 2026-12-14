@@ -98,7 +98,7 @@ export const HOOKS: Hook[] = [
     src: "https://arxiv.org/pdf/2001.08884" },
 ];
 
-export const MYTHS: { claim: string; verdict: string; tag: "wrong" | "weak" | "debated" | "partly" }[] = [
+export const MYTHS: { claim: string; verdict: string; tag: "wrong" | "weak" | "debated" | "partly"; src?: string }[] = [
   { claim: "Christmas replaced Saturnalia", verdict: "Saturnalia ended on 23 Dec, and early Christian writers never connect the two.", tag: "weak" },
   { claim: "Christmas replaced Sol Invictus's birthday", verdict: "A 25 Dec sun feast is attested only in 354, in the same document as Christmas. A calculation from 25 March is a serious rival theory.", tag: "debated" },
   { claim: "Druids built Stonehenge for the solstice", verdict: "Stonehenge predates Iron Age druids by ~2,000 years; modern Druid gatherings are a 20th-century revival.", tag: "wrong" },
@@ -106,6 +106,7 @@ export const MYTHS: { claim: string; verdict: string; tag: "wrong" | "weak" | "d
   { claim: "Inti Raymi is a summer-solstice festival", verdict: "It is held in June, which is winter in Cusco.", tag: "wrong" },
   { claim: "Abu Simbel and Chichén Itzá mark the solstice", verdict: "Abu Simbel is February/October; Chichén Itzá is the equinox, with intent debated.", tag: "wrong" },
   { claim: "Churches face sunrise on their patron saint's day", verdict: "Large surveys (about 1,500 English churches; 3,014 in another study) mostly do not support it; a few regional samples do.", tag: "debated" },
+  { claim: "Angkor Wat is aligned with the solstice", verdict: "Its celebrated sunrise over the central tower, seen from the west entrance, happens at the equinox. A claimed June-solstice line towards the Phnom Bok hill temple is judged “very likely casual” in a 2018 review.", tag: "wrong", src: "https://arxiv.org/pdf/1604.05674" },
   { claim: "Turin was founded on the winter solstice", verdict: "One author's hypothesis. The peer-reviewed solstice-town result is for Aosta.", tag: "weak" },
   { claim: "Matariki is the Māori solstice", verdict: "It is a Pleiades rising plus the lunar month.", tag: "partly" },
   { claim: "Cultures nearer the poles celebrate the solstice more", verdict: "Plausible and physically grounded, but never tested statistically; above the Arctic Circle the celebration moves to the sun's return.", tag: "debated" },

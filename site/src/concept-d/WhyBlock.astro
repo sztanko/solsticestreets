@@ -1,0 +1,37 @@
+---
+// "Why do this city's streets face the sun?" — for the cities researched in brief 04.
+import { whyFor, CAUSE_LABEL, whyConfidence, isUnknown } from "./data/why";
+import { CONTACT } from "./metrics";
+interface Props {
+  name: string;
+}
+const w = whyFor(Astro.props.name);
+const conf = w ? whyConfidence(w.confidence) : null;
+// The "we couldn't find out" sentence is rendered as an invitation instead.
+const finding = w?.finding?.replace(/\s*We couldn't find out why\.? If you know, write to \S+@\S+?\.?$/i, "").trim() ?? "";
+const unknown = w ? isUnknown(w) : false;
+---
+
+{w && (
+  <section class="cd-why" aria-label={`Why ${Astro.props.name}'s streets line up`}>
+    <p class="cd-why-k">Why do {Astro.props.name}'s streets face the sun?</p>
+    {finding && (
+      <p>
+        {w.cause !== "unknown" && <strong>{CAUSE_LABEL[w.cause] ?? w.cause}.</strong>} {finding}{" "}
+        {conf && <span class={`cd-conf cd-conf-${conf.cls}`}>{conf.label}</span>}
+      </p>
+    )}
+    {unknown && (
+      <p class="cd-why-ask">
+        {finding ? "We couldn't find out the rest." : "We couldn't find out why."} If you know, write to{" "}
+        <a href={`mailto:${CONTACT}?subject=${encodeURIComponent(`Why ${Astro.props.name}'s streets line up`)}`}>{CONTACT}</a>.
+      </p>
+    )}
+    {w.sources.length > 0 && (
+      <p class="cd-why-src">
+        {unknown && !finding ? "Where we looked: " : "Sources: "}
+        {w.sources.map((u, i) => <>{i > 0 && " · "}<a class="cd-src" href={u} target="_blank" rel="noopener">{new URL(u).hostname.replace(/^www\./, "")}</a></>)}
+      </p>
+    )}
+  </section>
+)}

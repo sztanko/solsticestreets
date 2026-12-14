@@ -18,6 +18,7 @@ export function initSitesMap(el: HTMLElement, sites: MapSite[]) {
     attributionControl: { compact: true },
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  map.addControl(new maplibregl.FullscreenControl(), "top-right");
   map.on("load", () => {
     tintPaper(map);
     map.addSource("sites", {

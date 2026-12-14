@@ -1,6 +1,6 @@
 // Build-time facts for Concept D, combining concept A's ranked street groups
 // (with the 100 km ranking floor) and concept B's headline counts.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { loadCities, loadStats, type City } from "../lib/cities";
 import { alignmentIndex, cityDetail as streetGroups, sunBearings, MIN_TOTAL_M } from "../concept-a/metrics";
@@ -10,8 +10,12 @@ import { TRADITIONS, type Tradition } from "./data/traditions";
 import { haversineKm } from "./sun";
 
 export { compass, fmtKm } from "../concept-a/metrics";
-export { fmtInt, fmtDiff } from "../concept-b/data";
+export { fmtInt, fmtDiff, TOLERANCE } from "../concept-b/data";
 export { MIN_TOTAL_M };
+/** Shortest street segment the pipeline keeps (python/run.py DEFAULT_MIN_LENGTH). */
+export const MIN_SEGMENT_M = 100;
+/** Contact for corrections and stories. */
+export const CONTACT = "sztanko+solsticestreets@gmail.com";
 
 export type DCity = City & {
   lat: number;
@@ -81,10 +85,45 @@ export type Sacred = {
   sites: SacredSite[];
 };
 
+const KAABA = { lat: 21.4225, lon: 39.8262 };
+/** Initial great-circle bearing (degrees from north) from a point to the Kaʿba: the qibla. */
+export function qibla(lat: number, lon: number): number {
+  const r = Math.PI / 180;
+  const [p1, p2, dl] = [lat * r, KAABA.lat * r, (KAABA.lon - lon) * r];
+  const y = Math.sin(dl) * Math.cos(p2);
+  const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+  return ((Math.atan2(y, x) / r) + 360) % 360;
+}
+
+/** Riyadh-style check: the city's commonest street bearing vs. the qibla and the midwinter sunset. */
+export function meccaCheck(key: string) {
+  const c = cities().find((x) => x.key === key);
+  if (!c || !c.hasData || c.sunset == null) return null;
+  const h = loadStats(key).street_histogram;
+  const peak = h.indexOf(Math.max(...h)) + 0.5; // 1° bins over 0..180
+  const q = qibla(c.lat, c.lon);
+  const fold = (a: number) => ((a % 180) + 180) % 180;
+  return { city: c, qibla: q, sunset: c.sunset, peak, peakFull: peak + 180, gap: Math.abs(fold(q) - fold(c.sunset)) };
+}
+
+/** Keys of the cities that have sacred-orientation data. */
+export function sacredCities(): string[] {
+  return readdirSync(path.resolve("sacred"))
+    .filter((f) => f.endsWith(".sacred.json"))
+    .map((f) => f.replace(".sacred.json", ""))
+    .sort();
+}
+
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+export const numWord = (n: number) => WORDS[n] ?? String(n);
+
 export function loadSacred(key: string): Sacred | null {
   const p = path.resolve(`sacred/${key}.sacred.json`);
   return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null;
 }
+
+/** Stable id for a building in deep links: its centroid to ~1 m, e.g. "-10793_5149782". */
+export const placeId = (p: { lon: number; lat: number }) => `${Math.round(p.lon * 1e5)}_${Math.round(p.lat * 1e5)}`;
 
 export const wikiUrl = (tag: string | null) => {
   if (!tag) return null;

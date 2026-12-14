@@ -28,6 +28,7 @@ export function initCityTool(el: HTMLElement) {
     attributionControl: { compact: true },
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+  map.addControl(new maplibregl.FullscreenControl(), "top-left");
   map.once("load", () => el.querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show"));
 
   const fetchJson = (url: string) => (url ? fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(r.status))) : Promise.resolve(null));
@@ -120,13 +121,24 @@ export function initCityTool(el: HTMLElement) {
     if (f && f in KIND_FILTER) setFilter(f);
     const st = params.get("street");
     if (st) selectStreet(st, true, false);
-    // ?place=<name> opens the sacred tab on one building (used for shared links).
+    // ?place=<id> opens the sacred tab on one building (stable id: centroid to ~1 m, see placeId()).
     const place = params.get("place");
-    const pb = place ? [...panel.querySelectorAll<HTMLButtonElement>('[data-panel="sacred"] button[data-lnglat]')].find((b) => b.querySelector(".cd-name")?.textContent === place) : null;
-    if (pb) {
+    if (place && tabs.some((b) => b.dataset.tab === "sacred")) {
       setTab("sacred");
-      selectPlace(pb, false);
-      pb.scrollIntoView({ block: "nearest" });
+      const pb = panel.querySelector<HTMLButtonElement>(`[data-panel="sacred"] button[data-pid="${CSS.escape(place)}"]`);
+      if (pb) {
+        selectPlace(pb, false);
+        pb.scrollIntoView({ block: "nearest" });
+      } else {
+        // Not in the shortlist: find it in the full data and zoom there.
+        const data = (await sacred) as { features: { properties: { pid?: string; i: number; role: string }; geometry: { coordinates: [number, number] } }[] } | null;
+        const ft = data?.features.find((x) => x.properties.role === "point" && x.properties.pid === place);
+        if (ft) {
+          selectedPlace = ft.properties.i;
+          applySacred();
+          map.jumpTo({ center: ft.geometry.coordinates, zoom: 17, padding });
+        }
+      }
     }
   });
 
@@ -145,7 +157,7 @@ export function initCityTool(el: HTMLElement) {
   };
   tabs.forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab as Tab)));
   const want = params.get("tab") as Tab | null;
-  if (want === "sacred" || want === "lore") setTab(want);
+  if ((want === "sacred" || want === "lore") && tabs.some((b) => b.dataset.tab === want)) setTab(want);
 
   // ---- streets list + filter ----
   const streetBtns = [...panel.querySelectorAll<HTMLButtonElement>('[data-list="streets"] button')];
