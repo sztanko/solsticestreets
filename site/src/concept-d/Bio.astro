@@ -1,0 +1,18 @@
+---
+// "About the author" block, used on the press page and at the foot of the home page.
+import { CONTACT } from "./metrics";
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<section class:list={["cd-bio", { compact }]} id="about">
+  <h2 class={compact ? "cd-bio-h" : "cb-h2"}>About the author</h2>
+  <p>
+    <strong>Demeter Sztanko</strong>, aka Dimi — a Hungarian-Ukrainian data professional and cartography enthusiast,
+    currently living in London, UK. He built Solstice Streets to make people curious about the history of their own
+    places.
+  </p>
+  <p>Know why a street or a church in your city faces the way it does? Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+</section>

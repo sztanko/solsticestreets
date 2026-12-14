@@ -3,6 +3,7 @@ import Layout from "../../../concept-d/Layout.astro";
 import Conf from "../../../concept-d/Conf.astro";
 import Search from "../../../concept-d/Search.astro";
 import Rose from "../../../concept-b/Rose.astro";
+import WhyBlock from "../../../concept-d/WhyBlock.astro";
 import { loadStats, BASEMAP_STYLE } from "../../../lib/cities";
 import {
   cities,
@@ -17,9 +18,12 @@ import {
   fmtKm,
   fmtInt,
   fmtDiff,
+  placeId,
+  TOLERANCE,
+  MIN_TOTAL_M,
   type DCity,
 } from "../../../concept-d/metrics";
-import { miniHorizonSvg, dayLength, OBLIQUITY } from "../../../concept-d/sun";
+import { miniHorizonSvg, dayLength, sunriseAzimuth, OBLIQUITY } from "../../../concept-d/sun";
 import { EVENT_LABEL } from "../../../concept-d/data/sites";
 
 export function getStaticPaths() {
@@ -64,6 +68,25 @@ const hm = (h: number) => `${Math.floor(h)} h ${String(Math.round((h % 1) * 60))
 const near = nearestSites(city.lat, city.lon);
 const trad = traditionsFor(city.country, city.lat);
 const southern = city.lat < 0;
+
+// Headline tiles: history and religion first; street statistics live in the Streets tab.
+const solsticePlaces = worship.filter((p) => p.solstice);
+const notable = lists?.solstice[0] ?? null;
+const winterRise = sunriseAzimuth(-OBLIQUITY, city.lat); // December solstice sunrise, either hemisphere
+const decDay = dayLength(city.lat, -OBLIQUITY);
+const tiles: { dt: string; dd: string; sub: string; href?: string }[] = [];
+if (sacred) {
+  tiles.push({ dt: "Facing a solstice sunrise", dd: fmtInt(solsticePlaces.length), sub: `of ${fmtInt(worship.length)} places of worship measured` });
+  if (notable) tiles.push({ dt: "Most notable of them", dd: notable.name!, sub: `${notable.built ? `built ${notable.built} · ` : ""}faces the ${notable.which === "winter" ? "midwinter" : "midsummer"} sunrise`, href: `?tab=sacred&place=${placeId(notable)}` });
+}
+if (near[0]) tiles.push({ dt: "Nearest solstice-aligned site", dd: near[0].name, sub: `${near[0].country} · ${fmtInt(near[0].km)} km away`, href: `${d}?site=${near[0].id}#sites` });
+tiles.push({
+  dt: "21 December sunrise",
+  dd: winterRise != null ? `${compass(winterRise)} · ${Math.round(winterRise)}°` : "no sunrise",
+  sub: `day length ${hm(decDay)}${southern ? " · midsummer here" : ""}`,
+});
+if (trad.list[0]) tiles.push({ dt: trad.exact ? "A local tradition" : "A tradition at this latitude", dd: trad.list[0].name, sub: trad.list[0].people });
+const shownTiles = tiles.slice(0, 4);
 ---
 
 <Layout
@@ -79,8 +102,8 @@ const southern = city.lat < 0;
       {city.hasData && city.sunrise != null && city.sunset != null ? (
         <p class="cb-dek">
           On the December solstice the sun rises at {Math.round(city.sunrise)}° ({compass(city.sunrise)}) and sets at{" "}
-          {Math.round(city.sunset)}° ({compass(city.sunset)}). We found {fmtKm(head.alignedKm)} km of street within 3° of
-          those lines — {verdict}.{" "}{sacred ? `We also measured ${fmtInt(worship.length)} places of worship.` : ""}
+          {Math.round(city.sunset)}° ({compass(city.sunset)}). The streets that follow those lines are{" "}
+          {verdict}{sacred ? " — but some of the city's churches and temples may tell an older story" : ""}.
         </p>
       ) : (
         <p class="cb-dek">
@@ -90,14 +113,16 @@ const southern = city.lat < 0;
       )}
     </header>
 
-    {city.hasData && (
-      <dl class="cb-stats cd-stats">
-        <div><dt>Aligned streets</dt><dd>{fmtInt(head.namedStreets)}</dd><span>{fmtInt(head.sunriseStreets)} sunrise · {fmtInt(head.sunsetStreets)} sunset</span></div>
-        <div><dt>Length aligned</dt><dd>{fmtKm(head.alignedKm)}<small> km</small></dd><span>across {fmtInt(head.segments)} straight segments</span></div>
-        <div><dt>Alignment index</dt><dd>{city.index != null ? city.index.toFixed(2) : "–"}<small>×</small></dd><span>{rank ? `#${rank} of ${rankList.length} ranked cities` : "not ranked: under 100 km of streets"}</span></div>
-        <div><dt>Closest alignment</dt><dd>{fmtDiff(head.bestDiff, 2).replace("°", "")}<small>°</small></dd><span>off the sun's line</span></div>
-      </dl>
-    )}
+    <dl class="cb-stats cd-stats cd-tiles" style={`--n:${shownTiles.length}`}>
+      {shownTiles.map((t) => (
+        <div>
+          <dt>{t.dt}</dt>
+          <dd class:list={{ long: t.dd.length > 9 }}>{t.href ? <a href={t.href}>{t.dd}</a> : t.dd}</dd>
+          <span>{t.sub}</span>
+        </div>
+      ))}
+    </dl>
+    <WhyBlock name={city.name} />
 
     <section class="cd-tool" aria-label={`Map of ${city.name}`}>
       <div
@@ -113,7 +138,7 @@ const southern = city.lat < 0;
         <button class="cd-handle" type="button" aria-label="Expand details"><span></span></button>
         <div class="cd-tabs" role="tablist">
           <button role="tab" type="button" data-tab="streets" aria-selected="true">Streets</button>
-          <button role="tab" type="button" data-tab="sacred" aria-selected="false">Old &amp; sacred</button>
+          {sacred && <button role="tab" type="button" data-tab="sacred" aria-selected="false">Old &amp; sacred</button>}
           <button role="tab" type="button" data-tab="lore" aria-selected="false">Sun &amp; lore</button>
         </div>
 
@@ -128,6 +153,13 @@ const southern = city.lat < 0;
               <Rose stats={stats} size={150} compact />
               <p>Every street in {city.name} by bearing. Where a spike meets the <span class="t-sunrise">amber</span> or <span class="t-sunset">red</span> line, a family of streets faces the solstice sun.</p>
             </div>
+            <p class="cd-street-stats">
+              <strong>{fmtInt(head.namedStreets)}</strong> streets ({fmtInt(head.sunriseStreets)} sunrise · {fmtInt(head.sunsetStreets)} sunset) ·{" "}
+              <strong>{fmtKm(head.alignedKm)} km</strong> within {TOLERANCE}° over {fmtInt(head.segments)} segments · alignment index{" "}
+              <strong>{city.index != null ? `${city.index.toFixed(2)}×` : "–"}</strong>{" "}
+              ({rank ? `#${rank} of ${fmtInt(rankList.length)}` : `not ranked: under ${fmtInt(MIN_TOTAL_M / 1000)} km of streets`}) · closest{" "}
+              <strong>{fmtDiff(head.bestDiff, 2)}</strong>
+            </p>
             <h3 class="cd-panel-h">Streets worth seeing</h3>
             {groups.streets.length ? (
               <ol class="cd-list" data-list="streets">
@@ -148,19 +180,20 @@ const southern = city.lat < 0;
           </>) : <p class="cd-muted">No streets have been processed for {city.name} yet.</p>}
         </div>
 
+        {sacred && (
         <div class="cd-tabpanel" data-panel="sacred" role="tabpanel" hidden>
-          {sacred && lists ? (<>
+          {sacred && lists && (<>
             <p class="cd-lede">
-              Of {fmtInt(worship.length)} places of worship with a clear long axis,{" "}
-              <strong>{worship.filter((p) => p.solstice).length}</strong> face a solstice sunrise within 3° and{" "}
+              Of {fmtInt(worship.length)} places of worship with a clear axis,{" "}
+              <strong>{worship.filter((p) => p.solstice).length}</strong> face a solstice sunrise within {TOLERANCE}° and{" "}
               <strong>{worship.filter((p) => p.equinox).length}</strong> face due east. The rays on the map show which way
-              each building points. We can't tell from a footprint which end holds the altar.
+              each building points: its axis is measured from the building's walls, and the entrance façade usually sits across it. We can't tell from a footprint which end holds the altar.
             </p>
             <h3 class="cd-panel-h">Facing a solstice sunrise</h3>
             <ol class="cd-list cd-sacred-list" data-list="sacred">
               {lists.solstice.map((p) => (
                 <li>
-                  <button type="button" data-i={sacred.places.indexOf(p)} data-lnglat={JSON.stringify([p.lon, p.lat])}>
+                  <button type="button" data-pid={placeId(p)} data-i={sacred.places.indexOf(p)} data-lnglat={JSON.stringify([p.lon, p.lat])}>
                     <span class={`cd-sun-badge ${p.which}`}>{p.which === "winter" ? "Dec" : "Jun"}</span>
                     <span class="cd-main">
                       <span class="cd-name">{p.name}</span>
@@ -176,7 +209,7 @@ const southern = city.lat < 0;
             <ol class="cd-list cd-sacred-list" data-list="sacred">
               {lists.arc.map((p) => (
                 <li>
-                  <button type="button" data-i={sacred.places.indexOf(p)} data-lnglat={JSON.stringify([p.lon, p.lat])}>
+                  <button type="button" data-pid={placeId(p)} data-i={sacred.places.indexOf(p)} data-lnglat={JSON.stringify([p.lon, p.lat])}>
                     <span class="cd-sun-badge arc">{p.equinox ? "Eq" : "☀"}</span>
                     <span class="cd-main">
                       <span class="cd-name">{p.name}</span>
@@ -201,18 +234,9 @@ const southern = city.lat < 0;
               </ul>
             </>)}
             <p class="cd-fine">Churches facing a saint's-day sunrise is an old idea; large surveys mostly don't support it. <Conf c="debated" /></p>
-          </>) : (
-            <div class="cd-empty">
-              <p><strong>Not yet computed for {city.name}.</strong></p>
-              <p>
-                For this prototype we measured the churches, temples and other places of worship of two cities. The
-                same method will run for every city in the next data update.
-              </p>
-              <p><a href={`${d}cities/london__united_kingdom/?tab=sacred`}>See London</a> · <a href={`${d}cities/valetta__malta/?tab=sacred`}>See Valletta</a></p>
-            </div>
-          )}
+          </>)}
         </div>
-
+        )}
         <div class="cd-tabpanel" data-panel="lore" role="tabpanel" hidden>
           <h3 class="cd-panel-h">The walking sunrise here</h3>
           <Fragment set:html={miniHorizonSvg(city.lat, `mh-${city.key}`)} />

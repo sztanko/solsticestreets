@@ -4,6 +4,8 @@
 // right, each catalogued tradition placed at its latitude in a column by kind.
 import { TRADITIONS, KIND_LABEL, type Kind } from "./data/traditions";
 import { dayLength, OBLIQUITY } from "./sun";
+const swingAt = (lat: number) => dayLength(lat, OBLIQUITY) - dayLength(lat, -OBLIQUITY);
+const hLabel = (lat: number) => `${Math.round(swingAt(lat))} h at ${lat}°`;
 
 const W = 1000;
 const H = 640;
@@ -81,8 +83,8 @@ const seasonClass = (s: string) => (s === "summer" ? "s-summer" : s === "winter"
   <text class="band-lab" x={W - 14} y={f(y(21))} text-anchor="end">Tropics</text>
   <text class="axis-title" x={(L0 + L1) / 2} y="22" text-anchor="middle">Longest minus shortest day</text>
   <path d={curve} class="cd-curve" />
-  <text class="annot" x={f(xh(8.3) + 18)} y={f(y(50))} dominant-baseline="middle">8 h at 50°</text>
-  <text class="annot" x={f(xh(13) + 18)} y={f(y(60))} dominant-baseline="middle">13 h at 60°</text>
+  <text class="annot" x={f(xh(swingAt(50)) + 18)} y={f(y(50))} dominant-baseline="middle">{hLabel(50)}</text>
+  <text class="annot" x={f(xh(swingAt(60)) + 18)} y={f(y(60))} dominant-baseline="middle">{hLabel(60)}</text>
   <text class="band-lab" x={C0} y={f(y(-58))}>South of the equator the June solstice falls in winter, December in summer</text>
   <text class="annot" x={f(xh(0) + 10)} y={f(y(0) - 8)}>0 h at the equator</text>
   {kinds.map((k) => (

@@ -1,7 +1,10 @@
 ---
 import Layout from "../../concept-d/Layout.astro";
 import Conf from "../../concept-d/Conf.astro";
-import { cities, ranked, cityFacts, loadSacred, fmtInt, MIN_TOTAL_M } from "../../concept-d/metrics";
+import { cities, ranked, cityFacts, loadSacred, meccaCheck, fmtInt, numWord, MIN_TOTAL_M, MIN_SEGMENT_M, TOLERANCE, CONTACT } from "../../concept-d/metrics";
+import Bio from "../../concept-d/Bio.astro";
+import ClaimsBox from "../../concept-d/ClaimsBox.astro";
+import { OBLIQUITY } from "../../concept-d/sun";
 import { HOOKS, MYTHS } from "../../concept-d/data/hooks";
 import { SITES } from "../../concept-d/data/sites";
 import { TRADITIONS } from "../../concept-d/data/traditions";
@@ -28,10 +31,26 @@ const lw = london.places.filter((p) => p.kind === "worship");
 // December 2026 solstice, computed with PyEphem: ephem.next_solstice('2026/12/1').
 const SOLSTICE_UTC = "2026-12-21T20:50:00Z";
 const solsticeDate = new Date(SOLSTICE_UTC);
+const fmtTime = (tz: string) => solsticeDate.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
+const fmtDay = (tz: string) => solsticeDate.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: tz });
+const chance2 = (2 * 2 * 2) / 180; // within ±2° of either of two lines
+const pctOf = (x: number) => `${(100 * x).toFixed(1)}%`;
+const quotes = [
+  "“Most solstice streets are geometry, not devotion. Near 55° north — Copenhagen, Edinburgh — a sensible diagonal street grid <em>is</em> a solstice grid.”",
+  "“London's churches face due east far more often than chance — but they face the solstice sunrise no more than chance would predict.”",
+  "“The farther from the equator, the bigger the solstice party: a fair pattern, grounded in physics, but nobody has tested it statistically.”",
+];
+const topN = top.slice(0, 10);
+const riyadh = meccaCheck("riyadh__saudi_arabia");
+const buraydah = meccaCheck("buraydah__saudi_arabia");
+// Solstice amplitude: how far from due east/west the solstice sun rises/sets (flat horizon, no refraction).
+const amp = (lat: number) => (Math.asin(Math.sin((OBLIQUITY * Math.PI) / 180) / Math.cos((lat * Math.PI) / 180)) * 180) / Math.PI;
+const ampLat45 = (Math.acos(Math.sin((OBLIQUITY * Math.PI) / 180) / Math.sin(Math.PI / 4)) * 180) / Math.PI;
+const deg = (x: number) => `${Math.round(x)}°`;
 const regions = [...new Set(HOOKS.map((h) => h.region))];
 const cite = `Solstice Streets, https://sztanko.github.io/solsticestreets/, data © OpenStreetMap contributors, accessed ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`;
 const downloads = [
-  { href: `${d}media/walking-sunrise.svg`, label: "“The walking sunrise” illustration (animated SVG)" },
+  { href: `${d}media/sanctuary-plan.svg`, label: "“An imagined sanctuary” — antiquarian plan with the solstice lines (SVG)" },
   ...top.slice(0, 3).map((c) => ({ href: `${d}media/rose-${c.key}.svg`, label: `Street-bearing rose: ${c.name}` })),
   { href: `${d}media/rose-london__united_kingdom.svg`, label: "Street-bearing rose: London" },
   { href: `${d}media/rose-new_york_city_city__united_states.svg`, label: "Street-bearing rose: New York" },
@@ -54,14 +73,14 @@ const downloads = [
     <section class="cd-press-when">
       <div>
         <p class="cd-label">The December solstice</p>
-        <p class="cd-when">{solsticeDate.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}, 20:50 UTC</p>
-        <p class="cd-muted">Computed with PyEphem. Convert to your local time: in New York it is 15:50 the same day; in Sydney 07:50 on 22 December. Sunrise alignments are best on the mornings closest to it — the sun barely moves for several days.</p>
+        <p class="cd-when">{solsticeDate.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}, {fmtTime("UTC")} UTC</p>
+        <p class="cd-muted">Computed with PyEphem. Convert to your local time: in New York it is {fmtTime("America/New_York")} on {fmtDay("America/New_York")}; in Sydney {fmtTime("Australia/Sydney")} on {fmtDay("Australia/Sydney")}. Sunrise alignments are best on the mornings closest to it — the sun barely moves for several days.</p>
       </div>
     </section>
 
     <section class="cd-numbers">
-      <div><span class="n">{fmtInt(all.length)}</span><span>cities in {countries} countries</span></div>
-      <div><span class="n">{fmtInt(totals.km)}</span><span>km of street within 3° of a solstice line</span></div>
+      <div><span class="n">{fmtInt(all.length)}</span><span>cities in {fmtInt(countries)} countries</span></div>
+      <div><span class="n">{fmtInt(totals.km)}</span><span>km of street within {TOLERANCE}° of a solstice line</span></div>
       <div><span class="n">{fmtInt(totals.streets)}</span><span>named streets that face the solstice sun</span></div>
       <div><span class="n">{SITES.length}</span><span>ancient and sacred sites, each with a confidence label</span></div>
       <div><span class="n">{TRADITIONS.length}</span><span>solstice traditions catalogued by latitude</span></div>
@@ -69,18 +88,16 @@ const downloads = [
     </section>
 
     <section class="cb-story">
-      <h2 class="cb-h2">Most solstice-aligned cities</h2>
-      <p class="cd-muted">Alignment index = street length within 3° of the sun's lines ÷ what a random street grid would give. Only cities with at least {MIN_TOTAL_M / 1000} km of streets are ranked.</p>
+      <h2 class="cb-h2">The {numWord(topN.length)} most solstice-aligned cities</h2>
+      <p class="cd-muted">Alignment index = street length within {TOLERANCE}° of the sun's lines ÷ what a random street grid would give. Only cities with at least {fmtInt(MIN_TOTAL_M / 1000)} km of streets are ranked.</p>
       <ol class="cd-toplist">
-        {top.slice(0, 10).map((c) => (
+        {topN.map((c) => (
           <li><a href={`${d}cities/${c.key}/`}>{c.name}</a>, {c.country} <span>{c.index!.toFixed(2)}×</span></li>
         ))}
       </ol>
-      <h2 class="cb-h2">Three quotable findings</h2>
+      <h2 class="cb-h2">{numWord(quotes.length)[0].toUpperCase() + numWord(quotes.length).slice(1)} quotable findings</h2>
       <ul class="cd-quotes">
-        <li>“Most solstice streets are geometry, not devotion. Near 55° north — Copenhagen, Edinburgh — a sensible diagonal street grid <em>is</em> a solstice grid.”</li>
-        <li>“London's churches face due east far more often than chance — but they face the solstice sunrise no more than chance would predict.”</li>
-        <li>“The farther from the equator, the bigger the solstice party: a fair pattern, grounded in physics, but nobody has tested it statistically.”</li>
+        {quotes.map((q) => <li set:html={q} />)}
       </ul>
     </section>
 
@@ -110,18 +127,92 @@ const downloads = [
         <thead><tr><th>Claim</th><th>Verdict</th></tr></thead>
         <tbody>
           {MYTHS.map((m) => (
-            <tr><td>{m.claim}</td><td><span class={`cd-verdict v-${m.tag}`}>{m.tag === "wrong" ? "Wrong" : m.tag === "weak" ? "Weak" : m.tag === "debated" ? "Debated" : "Imprecise"}</span> {m.verdict}</td></tr>
+            <tr><td>{m.claim}</td><td><span class={`cd-verdict v-${m.tag}`}>{m.tag === "wrong" ? "Wrong" : m.tag === "weak" ? "Weak" : m.tag === "debated" ? "Debated" : "Imprecise"}</span> {m.verdict}{m.src && <> <a class="cd-src" href={m.src}>source</a></>}</td></tr>
           ))}
         </tbody>
       </table>
+      <ClaimsBox />
+
+      <h2 class="cb-h2" id="practical">Why streets end up facing the solstice — practical reasons</h2>
+      <div class="cd-practical">
+        <p>
+          Most solstice-aligned streets were never aimed at the sun. They were aimed at shade, wind, even sunlight, Mecca,
+          a coastline or a surveyor's baseline — and the solstice came along as a side effect.
+        </p>
+        <ul class="cd-limits">
+          <li>
+            <strong>Geometry.</strong> The solstice sun rises and sets a fixed angle from due east and west: about
+            {deg(amp(0))} at the equator, {deg(amp(30))} at 30°, {deg(amp(45))} at 45° and {deg(45)} near
+            {deg(ampLat45)} north. A street turned by exactly that angle catches the solstice; any street within it
+            catches sunrise or sunset on two other days a year — the “Manhattanhenge” effect. A grid turned 45° is a
+            solstice grid only near {deg(ampLat45)}. <Conf c="established" />
+            <a class="cd-src" href="https://www.imcce.fr/newsletter/medias/2024/05/docs/ARC_DE_TRIOMPHE_2024.pdf">source</a>
+          </li>
+          <li>
+            <strong>Shade in hot climates.</strong> Urban-climate studies find east–west streets the hottest — the high sun
+            runs down them all day — and north–south or diagonal streets cooler, with one pavement in shade. A hot-climate
+            grid turned 20–30° for shade lands close to the solstice bearing at those latitudes. That any given historic
+            grid was turned for this reason is debated. <Conf c="established" />
+            <a class="cd-src" href="https://doi.org/10.1016/j.buildenv.2005.01.013">source</a>
+          </li>
+          <li>
+            <strong>Wind.</strong> Vitruvius told planners to run streets <em>between</em> the principal winds, and Spain's
+            1573 Ordinances for new towns in the Americas set the plaza's corners to the four winds, which turns many grids
+            about 45° from north. <Conf c="established" />
+            <a class="cd-src" href="https://en.wikipedia.org/wiki/Laws_of_the_Indies">source</a>
+          </li>
+          <li>
+            <strong>Sun on every façade.</strong> Diagonal grids such as Barcelona's Eixample spread direct sunlight over
+            all four sides of a block. At Barcelona's latitude, though, the solstice angle is about {deg(amp(41.4))}, so
+            its 45° grid is <em>not</em> a solstice grid — a useful counter-example. <Conf c="debated" />
+            <a class="cd-src" href="https://en.wikipedia.org/wiki/The_Cerd%C3%A1_Plan">source</a>
+          </li>
+          <li>
+            <strong>Mecca.</strong> {riyadh ? <>From {riyadh.city.name} the direction of prayer (qibla) is
+            {" "}{riyadh.qibla.toFixed(1)}° and the midwinter sun sets at {riyadh.sunset.toFixed(1)}°; the commonest street
+            bearing in our data is {riyadh.peakFull.toFixed(1)}°. Doxiadis, the 1970s master planner, wrote that he could
+            “direct the main streets toward Mecca”; the solstice match is a by-product of that.
+            <span class="cd-conf cd-conf-established">Documented</span>
+            <a class="cd-src" href="https://journals.open.tudelft.nl/iphs/article/download/1213/1817/4296">source</a></> : null}
+            {buraydah && <> It does not generalise: {buraydah.city.name} is strongly aligned too, but its qibla is
+            {" "}{buraydah.qibla.toFixed(0)}°.</>}
+            <span class="cd-calc">our calculation</span>
+            <a class="cd-src" href="https://muslimheritage.com/sacred-geography/">background</a>
+          </li>
+          <li>
+            <strong>Plain inheritance.</strong> Most grids follow a river, a coast, a Roman road or an old field survey. With
+            {fmtInt(all.length)} cities, some land on solstice bearings by chance — the same statistics that sink ley lines.
+            <Conf c="established" />
+          </li>
+        </ul>
+      </div>
+
+      <h2 class="cb-h2" id="islam">A note on Islam and orientation</h2>
+      <div class="cd-practical">
+        <p>
+          Islam treats the sun as a sign of God, never an object of worship: “Do not prostrate to the sun or to the moon,
+          but prostrate to God who created them” (Qur'an 41:37). The hadith go further and forbid even ordinary prayer at
+          the exact moments of sunrise, noon and sunset — the times when, they say, the sun appears “between the horns of
+          Satan” and sun-worshippers bow to it. How literally to read that image is debated; the rule itself is
+          well established. <Conf c="established" />
+          <a class="cd-src" href="https://quran.com/41/37">Qur'an 41:37</a>
+          <a class="cd-src" href="https://sunnah.com/muslim:831">Sahih Muslim 831</a>
+        </p>
+        <p>
+          The sun still measures Islamic worship: the five prayer times are set by its position, and medieval astronomers
+          sometimes used solstice sunrises and sunsets as a guide to the qibla. So when strongly aligned grids turn up in
+          Muslim-majority cities, a sacred-solar origin is very unlikely; shade, wind, surveying or the direction of Mecca
+          fit far better.
+        </p>
+      </div>
 
       <h2 class="cb-h2">Method and limits, in plain language</h2>
       <ul class="cd-limits">
         <li><strong>Data.</strong> Streets and buildings come from OpenStreetMap, refreshed monthly. Coverage varies by city.</li>
-        <li><strong>What counts as aligned.</strong> A straight street segment at least 100 m long whose bearing is within 3° of the line of sunrise or sunset on the December solstice.</li>
+        <li><strong>What counts as aligned.</strong> A straight street segment at least {fmtInt(MIN_SEGMENT_M)} m long whose bearing is within {TOLERANCE}° of the line of sunrise or sunset on the December solstice.</li>
         <li><strong>Flat horizon.</strong> Sun directions assume a flat horizon. Hills and tall buildings move the real sunrise by up to a few degrees, so check on the ground.</li>
-        <li><strong>Chance.</strong> A street with a random bearing has about a 4.4% chance of falling within 2° of a solstice line; big cities have hundreds by chance alone. Our alignment index is measured against that baseline.</li>
-        <li><strong>Buildings.</strong> For places of worship we measure the long axis of the footprint. A footprint can't tell which end holds the altar, or whether the axis simply follows the plot or the street.</li>
+        <li><strong>Chance.</strong> A street with a random bearing has about a {pctOf(chance2)} chance of falling within 2° of a solstice line; big cities have hundreds by chance alone. Our alignment index is measured against that baseline.</li>
+        <li><strong>Buildings.</strong> For places of worship we measure the axis from the building's walls: the dominant wall direction, taking the longer way across the footprint. The entrance façade usually stands perpendicular to that axis. Irregular footprints without clear straight walls are skipped. A footprint can't tell which end holds the altar, or whether the axis simply follows the plot or the street.</li>
         <li><strong>History.</strong> Claims about ancient sites and traditions come from a research brief with sources; we label each as well established, debated or a popular claim.</li>
       </ul>
 
@@ -135,7 +226,9 @@ const downloads = [
       <p class="cd-cite">{cite}</p>
 
       <h2 class="cb-h2">Contact</h2>
-      <p><a href="mailto:sztanko@gmail.com">sztanko@gmail.com</a> — happy to run the numbers for a specific city.</p>
+      <p><a href={`mailto:${CONTACT}`}>{CONTACT}</a> — happy to run the numbers for a specific city, and grateful for corrections and local stories.</p>
+
+      <Bio />
     </section>
   </main>
 </Layout>

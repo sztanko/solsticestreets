@@ -1082,17 +1082,154 @@
   line-height: 1.35;
 }
 @media (max-width: 760px) {
-  .cd-hero svg .ws-lab {
-    font-size: 36px;
-  }
-  .cd-hero svg .ws-big {
-    font-size: 40px;
-  }
-  .cd-hero svg .ws-lab-s,
-  .cd-hero svg text[text-anchor="end"]:not(.ws-date) {
-    display: none;
-  }
   .cd-hero-art figcaption {
     padding: 0 16px;
+  }
+}
+
+/* ---- antiquarian plan hero ---- */
+.cd-hero-art .plan {
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(60, 40, 15, 0.25), 0 26px 60px -34px rgba(60, 40, 15, 0.7);
+}
+.cd-plan-compact {
+  display: none;
+}
+@media (max-width: 760px) {
+  .cd-plan-wide {
+    display: none;
+  }
+  .cd-plan-compact {
+    display: block;
+  }
+}
+
+/* ---- history-led headline tiles ---- */
+.cb-stats.cd-tiles {
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+}
+.cb-stats.cd-tiles dd {
+  font-size: 2.2rem;
+  overflow-wrap: anywhere;
+}
+.cb-stats.cd-tiles dd.long {
+  font-size: 1.3rem;
+  line-height: 1.25;
+  padding-top: 0.35rem;
+}
+.cb-stats.cd-tiles dd a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 4px;
+}
+.cb-stats.cd-tiles dd a:hover {
+  text-decoration-color: currentColor;
+}
+@media (max-width: 760px) {
+  .cb-stats.cd-tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cb-stats.cd-tiles dd {
+    font-size: 1.6rem;
+  }
+  .cb-stats.cd-tiles dd.long {
+    font-size: 1.05rem;
+  }
+}
+.cd-street-stats {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* ---- about the author, placeholders ---- */
+.cd-bio {
+  margin-top: 2.5rem;
+  padding: 1.2rem 1.4rem;
+  border-left: 3px solid #a4520c;
+  background: var(--paper-2);
+}
+.cd-bio p {
+  margin: 0.4rem 0;
+}
+.cd-bio.compact {
+  max-width: 760px;
+  margin: 2rem auto 0;
+}
+.cd-bio-h {
+  margin: 0 0 0.3rem;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+}
+.cd-placeholder {
+  padding: 0.8rem 1.1rem;
+  border: 1px dashed var(--rule);
+  border-radius: 6px;
+  color: var(--ink-2);
+}
+
+/* ---- fullscreen control, matched to the zoom buttons ---- */
+.maplibregl-ctrl-fullscreen,
+.maplibregl-ctrl-shrink {
+  background-color: #fffdf8;
+}
+
+/* ---- claims box (research 03) ---- */
+.cd-claims {
+  margin: 2rem 0 0;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #fffdf8;
+}
+.cd-claims h3 {
+  margin: 0 0 0.6rem;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+}
+.cd-claims ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.cd-claims li {
+  margin: 0.45rem 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.cd-practical p {
+  margin: 0.6rem 0;
+}
+
+/* ---- why this grid (research 04) ---- */
+.cd-why {
+  max-width: 1036px;
+  margin: 18px auto 0;
+  padding: 14px 20px;
+  border-left: 3px solid #a4520c;
+  background: var(--paper-2);
+  font-size: 0.95rem;
+}
+.cd-why p {
+  margin: 0.3rem 0;
+}
+.cd-why-k {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cd-why-src {
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+.cd-why-cases li {
+  margin: 0.6rem 0;
+}
+@media (max-width: 760px) {
+  .cd-why {
+    margin: 14px 16px 0;
   }
 }

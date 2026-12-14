@@ -1,0 +1,17 @@
+---
+// "Freemasons, Jewish cemeteries and other claims": one-line verdicts, each sourced.
+import Conf from "./Conf.astro";
+import { CLAIMS } from "./data/claims";
+---
+
+<aside class="cd-claims" id="claims">
+  <h3>Freemasons, Jewish cemeteries and other claims</h3>
+  <ul>
+    {CLAIMS.map((c) => (
+      <li>
+        <strong>{c.topic}.</strong> {c.verdict} <Conf c={c.conf} /> <a class="cd-src" href={c.src}>source</a>
+      </li>
+    ))}
+  </ul>
+  <p class="cd-muted">Sacred traditions talk about the solstice far more often than they build streets to it.</p>
+</aside>
