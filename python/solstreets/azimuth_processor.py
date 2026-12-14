@@ -66,7 +66,7 @@ class AzimuthProcessor:
         seg_az = get_segment_details([p1, p2])[0]
         sun_az = self.get_sun_azimuth(p1[0], p1[1])
         # Count
-        self.stats[round(seg_az)] += 1
+        self.stats[round(seg_az) % 180] += 1
         return abs(sun_az - seg_az) < self.threshold
 
     def add_alignment_data(self, street_segment: StreetSegment) -> StreetSegment:
@@ -74,7 +74,7 @@ class AzimuthProcessor:
         seg_az, length = get_segment_details([p1, p2])
         sun_az = self.get_sun_azimuth(p1[0], p1[1])
         # Count
-        self.stats[round(seg_az)] += length
+        self.stats[round(seg_az) % 180] += length
         street_segment.slope = seg_az
         street_segment.sun_diff = min(abs(az - seg_az) for az in sun_az)
         street_segment.length = length
