@@ -54,7 +54,7 @@ export function initCityTool(el: HTMLElement) {
   const applySacred = () => {
     if (!has("sacred-fill")) return;
     const show = tab === "sacred" ? "visible" : "none";
-    for (const id of ["sacred-dot", "sacred-fill", "sacred-line", "sacred-ray", "sacred-site", "sacred-sel"]) map.setLayoutProperty(id, "visibility", show);
+    for (const id of ["sacred-cem", "sacred-cem-line", "sacred-grave", "sacred-dot", "sacred-fill", "sacred-line", "sacred-ray", "sacred-site", "sacred-sel"]) map.setLayoutProperty(id, "visibility", show);
     map.setFilter("sacred-sel", ["==", ["get", "i"], selectedPlace] as any);
   };
 
@@ -103,7 +103,15 @@ export function initCityTool(el: HTMLElement) {
       map.addLayer({ id: "sacred-line", type: "line", source: "sacred", filter: isRole("outline"), paint: { "line-color": tone, "line-width": 1 } });
       map.addLayer({ id: "sacred-ray", type: "line", source: "sacred", filter: isRole("ray"), minzoom: 12,
         paint: { "line-color": tone, "line-width": ["case", ["get", "sol"], 2.4, 1.2], "line-dasharray": [2, 1.5], "line-opacity": ["case", ["get", "sol"], 0.95, 0.6] } });
-      map.addLayer({ id: "sacred-site", type: "circle", source: "sacred", filter: isRole("site"),
+      // Cemeteries: pale hatched plots; mapped graves as short strokes along each grave's axis.
+      map.addLayer({ id: "sacred-cem", type: "fill", source: "sacred", filter: isRole("cem-outline"),
+        paint: { "fill-color": "#8a9a7b", "fill-opacity": 0.18, "fill-outline-color": "#6f7f61" } }, "sacred-dot");
+      map.addLayer({ id: "sacred-cem-line", type: "line", source: "sacred", filter: isRole("cem-outline"),
+        paint: { "line-color": "#6f7f61", "line-width": 1, "line-dasharray": [3, 2] } });
+      map.addLayer({ id: "sacred-grave", type: "line", source: "sacred", filter: isRole("grave"), minzoom: 15,
+        paint: { "line-color": "#4f5a45", "line-width": ["interpolate", ["linear"], ["zoom"], 15, 0.8, 18, 2.5] } });
+      // Archaeological sites crowd the city-wide view (Rome has hundreds): show them from street zoom.
+      map.addLayer({ id: "sacred-site", type: "circle", source: "sacred", filter: isRole("site"), minzoom: 12.5,
         paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 2.5, 15, 6], "circle-color": "#f7f2e8", "circle-stroke-color": "#5d5447", "circle-stroke-width": 1.5 } });
       map.addLayer({ id: "sacred-sel", type: "line", source: "sacred", filter: ["==", ["get", "i"], -1] as any,
         paint: { "line-color": "#2a241c", "line-width": 3 } });
@@ -112,6 +120,7 @@ export function initCityTool(el: HTMLElement) {
         return `<strong>${escapeHtml(p.name ?? "Unnamed place of worship")}</strong><br>${what}<br>axis ${Number(p.bearing).toFixed(0)}°`;
       });
       hoverPopup(map, "sacred-dot", (p) => `<strong>${escapeHtml(p.name ?? "Unnamed place of worship")}</strong><br>${p.sol ? `Faces the ${p.which === "winter" ? "midwinter" : "midsummer"} sunrise` : p.arc ? `Sunrise lines up on ${escapeHtml(p.days)}` : "Faces outside the sun's range"}`);
+      hoverPopup(map, "sacred-cem", (p) => `<strong>${escapeHtml(p.name ?? "Cemetery")}</strong><br>plot outline ${Number(p.bearing).toFixed(0)}° <span class="cd-muted">(weak evidence)</span>`);
       hoverPopup(map, "sacred-site", (p) => `<strong>${escapeHtml(p.name)}</strong>${p.period ? `<br>${escapeHtml(p.period)}` : ""}`);
     }
     applyStreets();
@@ -132,7 +141,7 @@ export function initCityTool(el: HTMLElement) {
       } else {
         // Not in the shortlist: find it in the full data and zoom there.
         const data = (await sacred) as { features: { properties: { pid?: string; i: number; role: string }; geometry: { coordinates: [number, number] } }[] } | null;
-        const ft = data?.features.find((x) => x.properties.role === "point" && x.properties.pid === place);
+        const ft = data?.features.find((x) => (x.properties.role === "point" || x.properties.role === "cem-point") && x.properties.pid === place);
         if (ft) {
           selectedPlace = ft.properties.i;
           applySacred();
@@ -185,7 +194,7 @@ export function initCityTool(el: HTMLElement) {
     selectedPlace = b.dataset.i ? Number(b.dataset.i) : -1;
     panel.querySelectorAll('[data-panel="sacred"] button').forEach((x) => x.setAttribute("aria-current", String(x === b)));
     applySacred();
-    const opts = { center: JSON.parse(b.dataset.lnglat!), zoom: 17, padding };
+    const opts = { center: JSON.parse(b.dataset.lnglat!), zoom: b.dataset.zoom ? Number(b.dataset.zoom) : 17, padding };
     animate ? map.flyTo({ ...opts, duration: 1300 }) : map.jumpTo(opts);
   };
   panel.querySelectorAll<HTMLButtonElement>('[data-panel="sacred"] button[data-lnglat]').forEach((b) => b.addEventListener("click", () => selectPlace(b)));

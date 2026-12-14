@@ -19,12 +19,15 @@ import {
   fmtInt,
   fmtDiff,
   placeId,
+  worshipShares,
+  cemeteryList,
   TOLERANCE,
   MIN_TOTAL_M,
   type DCity,
 } from "../../../concept-d/metrics";
 import { miniHorizonSvg, dayLength, sunriseAzimuth, OBLIQUITY } from "../../../concept-d/sun";
 import { EVENT_LABEL } from "../../../concept-d/data/sites";
+import { noteFor } from "../../../concept-d/data/city-notes";
 
 export function getStaticPaths() {
   return cities().map((city) => ({ params: { key: city.key }, props: { city } }));
@@ -59,7 +62,12 @@ const len = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.
 const sacred = loadSacred(city.key);
 const lists = sacred ? sacredLists(sacred) : null;
 const worship = sacred ? sacred.places.filter((p) => p.kind === "worship") : [];
-const religionLabel = (r: string | null) => (r ? r[0].toUpperCase() + r.slice(1) : "Place of worship");
+const religionLabel = (r: string | null | undefined) => (r ? r[0].toUpperCase() + r.slice(1) : "Place of worship");
+const shares = sacred ? worshipShares(sacred) : null;
+const cems = sacred ? cemeteryList(sacred) : [];
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+// Zoom that fits a cemetery of this length in the sidebar's map.
+const cemZoom = (lengthM: number) => Math.max(13, Math.min(17, 17 - Math.log2(Math.max(lengthM, 150) / 150)));
 
 // Sun & lore.
 const longest = dayLength(city.lat, city.lat >= 0 ? OBLIQUITY : -OBLIQUITY);
@@ -87,6 +95,10 @@ tiles.push({
 });
 if (trad.list[0]) tiles.push({ dt: trad.exact ? "A local tradition" : "A tradition at this latitude", dd: trad.list[0].name, sub: trad.list[0].people });
 const shownTiles = tiles.slice(0, 4);
+
+// A researched local note (e.g. Reykjavík's Hallgrímskirkja), compared with this city's sun.
+const note = noteFor(city.key);
+const noteGap = note && winterRise != null ? Math.abs(note.axis - winterRise) : null;
 ---
 
 <Layout
@@ -123,6 +135,21 @@ const shownTiles = tiles.slice(0, 4);
       ))}
     </dl>
     <WhyBlock name={city.name} />
+    {note && (
+      <aside class="cd-local-note">
+        <p class="cb-kicker">Local note</p>
+        <h2>{note.title}</h2>
+        <p>{note.body}</p>
+        {noteGap != null && winterRise != null && (
+          <p>
+            {note.subject} runs at <strong>{note.axis.toFixed(1)}°</strong>. On a flat horizon, the midwinter sun rises
+            here at <strong>{winterRise.toFixed(1)}°</strong> — {noteGap.toFixed(1)}° away.
+          </p>
+        )}
+        <p>{note.verdict}</p>
+        <p class="cd-sc-meta"><Conf c={note.conf} /> {note.sources.map((x) => <a class="cd-src" href={x.url} target="_blank" rel="noopener">{x.label}</a>)}</p>
+      </aside>
+    )}
 
     <section class="cd-tool" aria-label={`Map of ${city.name}`}>
       <div
@@ -186,7 +213,8 @@ const shownTiles = tiles.slice(0, 4);
             <p class="cd-lede">
               Of {fmtInt(worship.length)} places of worship with a clear axis,{" "}
               <strong>{worship.filter((p) => p.solstice).length}</strong> face a solstice sunrise within {TOLERANCE}° and{" "}
-              <strong>{worship.filter((p) => p.equinox).length}</strong> face due east. The rays on the map show which way
+              <strong>{worship.filter((p) => p.equinox).length}</strong> face due east
+              {shares && shares.n > 0 && (<> — {pct(shares.solstice)} towards a solstice (chance: {pct(shares.chance.solstice)}) and {pct(shares.east)} due east (chance: {pct(shares.chance.east)})</>)}. The rays on the map show which way
               each building points: its axis is measured from the building's walls, and the entrance façade usually sits across it. We can't tell from a footprint which end holds the altar.
             </p>
             <h3 class="cd-panel-h">Facing a solstice sunrise</h3>
@@ -205,6 +233,7 @@ const shownTiles = tiles.slice(0, 4);
                 </li>
               ))}
             </ol>
+            {lists.solsticeMore > 0 && <p class="cd-fine">…and {fmtInt(lists.solsticeMore)} more, shown as larger dots on the map.</p>}
             <h3 class="cd-panel-h">Facing sunrise on other days</h3>
             <ol class="cd-list cd-sacred-list" data-list="sacred">
               {lists.arc.map((p) => (
@@ -232,6 +261,33 @@ const shownTiles = tiles.slice(0, 4);
                   </li>
                 ))}
               </ul>
+            </>)}
+            {cems.length > 0 && (<>
+              <h3 class="cd-panel-h">Cemeteries</h3>
+              <p class="cd-fine">Weak evidence: a cemetery's outline follows plots, roads and terrain. Where graves are mapped one by one, their own direction is more telling.</p>
+              <ol class="cd-list cd-sacred-list" data-list="sacred">
+                {cems.map((r) => (
+                  <li>
+                    <button type="button" data-pid={placeId(r.c)} data-i={sacred!.places.length + r.idx} data-lnglat={JSON.stringify([r.c.lon, r.c.lat])} data-zoom={cemZoom(r.c.length).toFixed(1)}>
+                      <span class="cd-sun-badge cem" aria-hidden="true">▤</span>
+                      <span class="cd-main">
+                        <span class="cd-name">{r.c.name ?? "Unnamed cemetery"}</span>
+                        <span class="cd-meta">{r.c.religion ? religionLabel(r.c.religion) : "Cemetery"}{r.c.start_date ? ` · from ${r.c.start_date}` : ""} · outline {r.c.bearing.toFixed(0)}°</span>
+                        {r.frame ? (
+                          <span class="cd-ask cd-cem-stats">
+                            {fmtInt(r.graves)} mapped graves, laid at {r.frame[0].toFixed(0)}° / {r.frame[1].toFixed(0)}°
+                            {r.qibla != null && r.qiblaGap != null && <> — within {r.qiblaGap.toFixed(0)}° of the qibla ({r.qibla.toFixed(0)}°)</>}
+                            {winterRise != null && <>; midwinter sunrise is {winterRise.toFixed(0)}°</>}.
+                          </span>
+                        ) : r.c.solstice ? (
+                          <span class="cd-ask">Its outline lines up with the {r.c.which === "winter" ? "midwinter" : "midsummer"} sunrise — probably the plot, but worth a look.</span>
+                        ) : null}
+                      </span>
+                    </button>
+                    {wikiUrl(r.c.wikipedia ?? null) && <a class="cd-wiki" href={wikiUrl(r.c.wikipedia ?? null)} target="_blank" rel="noopener">Wikipedia</a>}
+                  </li>
+                ))}
+              </ol>
             </>)}
             <p class="cd-fine">Churches facing a saint's-day sunrise is an old idea; large surveys mostly don't support it. <Conf c="debated" /></p>
           </>)}

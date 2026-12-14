@@ -1,7 +1,8 @@
 ---
 import Layout from "../../concept-d/Layout.astro";
 import Conf from "../../concept-d/Conf.astro";
-import { cities, ranked, cityFacts, loadSacred, meccaCheck, fmtInt, numWord, MIN_TOTAL_M, MIN_SEGMENT_M, TOLERANCE, CONTACT } from "../../concept-d/metrics";
+import { cities, ranked, cityFacts, loadSacred, meccaCheck, sacredCities, fmtInt, numWord, MIN_TOTAL_M, MIN_SEGMENT_M, TOLERANCE, CONTACT } from "../../concept-d/metrics";
+import SacredCities from "../../concept-d/SacredCities.astro";
 import Bio from "../../concept-d/Bio.astro";
 import ClaimsBox from "../../concept-d/ClaimsBox.astro";
 import { OBLIQUITY } from "../../concept-d/sun";
@@ -99,6 +100,18 @@ const downloads = [
       <ul class="cd-quotes">
         {quotes.map((q) => <li set:html={q} />)}
       </ul>
+    </section>
+
+    <section class="cd-press-sacred">
+      <div class="cb-story">
+        <h2 class="cb-h2" id="sacred-cities">Churches, mosques and graves in {numWord(sacredCities().length)} cities</h2>
+        <p>
+          We measured the axis of every place of worship OpenStreetMap maps with a usable footprint, plus cemeteries
+          and individual graves where they exist. Traditions that prescribe a direction show it plainly; the solstice
+          rarely does. Each finding below links to the exact building on the map.
+        </p>
+      </div>
+      <SacredCities />
     </section>
 
     <section class="cd-angles">

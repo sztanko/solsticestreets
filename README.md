@@ -40,3 +40,19 @@ npm run build    # -> site/dist, what CI deploys to gh-pages2
 `npm run build` first runs `scripts/prepare-data.mjs`, which copies the pipeline
 output in `site/cities/*.geojson` into `site/public/data/` minified; city pages
 fetch it from there at runtime. Pages are generated from `config/cities.json`.
+
+## Old & sacred places
+
+`python/sacred.py` measures, for places of worship, historic buildings,
+cemeteries and mapped graves in a city, the axis of each footprint (from its
+walls) and the days of the year the sun rises along it. Results live in
+`site/sacred/<city_key>.sacred.json`; a city gets an "Old & sacred" tab on the
+site only when that file exists. To add a city (needs `jq`, `curl` and the
+`.venv`):
+
+```
+scripts/sacred/fetch.sh rome__italy        # Overpass download into ./sacred-work (gitignored)
+scripts/sacred/run_city.sh rome__italy     # compute + install into site/sacred/
+```
+
+Set `OVERPASS_URL` to use a mirror if overpass-api.de is overloaded.

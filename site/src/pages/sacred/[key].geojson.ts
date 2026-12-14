@@ -28,5 +28,20 @@ export function GET({ params }: { params: { key: string } }) {
   for (const site of s.sites) {
     features.push({ type: "Feature", properties: { role: "site", name: site.name, period: site.period }, geometry: { type: "Point", coordinates: [site.lon, site.lat] } });
   }
+  // Cemeteries are selectable like buildings: their index continues after the places.
+  (s.cemeteries ?? []).forEach((c, j) => {
+    const props = { i: s.places.length + j, pid: placeId(c), name: c.name ?? null, religion: c.religion ?? null, bearing: c.bearing, cem: true };
+    if (c.outline) features.push({ type: "Feature", properties: { ...props, role: "cem-outline" }, geometry: c.outline });
+    features.push({ type: "Feature", properties: { ...props, role: "cem-point" }, geometry: { type: "Point", coordinates: [c.lon, c.lat] } });
+  });
+  // Individual mapped graves, as short strokes along each grave's axis.
+  for (const g of s.graves ?? []) {
+    const k = Math.cos((g.lat * Math.PI) / 180);
+    const b = (g.bearing * Math.PI) / 180;
+    const h = Math.max(g.length, 2) / 2;
+    const dx = (Math.sin(b) * h) / (111320 * k), dy = (Math.cos(b) * h) / 110540;
+    const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
+    features.push({ type: "Feature", properties: { role: "grave" }, geometry: { type: "LineString", coordinates: [[r6(g.lon - dx), r6(g.lat - dy)], [r6(g.lon + dx), r6(g.lat + dy)]] } });
+  }
   return new Response(JSON.stringify({ type: "FeatureCollection", features }), { headers: { "Content-Type": "application/geo+json" } });
 }

@@ -8,6 +8,7 @@ import { cityDetail as headlineDetail } from "../concept-b/data";
 import { SITES, type Site } from "./data/sites";
 import { TRADITIONS, type Tradition } from "./data/traditions";
 import { haversineKm } from "./sun";
+import { TOLERANCE as TOL } from "../concept-b/data";
 
 export { compass, fmtKm } from "../concept-a/metrics";
 export { fmtInt, fmtDiff, TOLERANCE } from "../concept-b/data";
@@ -79,11 +80,94 @@ export type SacredPlace = {
   outline: { type: "Polygon"; coordinates: number[][][] };
 };
 export type SacredSite = { name: string; kind: string; lon: number; lat: number; wikipedia: string | null; period: string | null };
+export type SacredCemetery = {
+  name?: string; religion?: string; denomination?: string; lon: number; lat: number;
+  length: number; area_m2?: number; bearing: number; solstice: boolean; which?: "winter" | "summer";
+  equinox: boolean; sunrise_days: string[]; wikipedia?: string; wikidata?: string; heritage?: string;
+  start_date?: string; axis_meaningful?: boolean;
+  graves?: { n: number; mean_bearing: number; solstice_share: number; east_share: number };
+  outline?: { type: "Polygon"; coordinates: number[][][] };
+};
+/** One mapped grave: its axis, and the index of the cemetery it lies in. */
+export type SacredGrave = { lon: number; lat: number; length: number; bearing: number; cemetery?: number };
 export type Sacred = {
   summary: { buildings: number; named: number; solstice: number; equinox: number; in_solar_arc: number; winter_sunrise: number; summer_sunrise: number };
   places: SacredPlace[];
   sites: SacredSite[];
+  cemeteries?: SacredCemetery[];
+  graves?: SacredGrave[];
 };
+
+/** Share of randomly oriented axes expected within TOLERANCE of the two solstice lines, and of due east. */
+export const chance = () => ({ solstice: (4 * TOL) / 180, east: (2 * TOL) / 180 });
+
+/** Places of worship that face a solstice sunrise / due east, against chance. */
+export function worshipShares(s: Sacred) {
+  const w = s.places.filter((p) => p.kind === "worship");
+  const n = w.length || 1;
+  return { n: w.length, solstice: w.filter((p) => p.solstice).length / n, east: w.filter((p) => p.equinox).length / n, ...{ chance: chance() } };
+}
+
+/**
+ * Dominant frame of a set of grave axes, folded modulo 90° (graves are laid in rows and
+ * columns), weighted by grave length. Returns the frame's two directions, 0..180.
+ */
+export function graveFrame(graves: SacredGrave[]): [number, number] | null {
+  let sx = 0, sy = 0;
+  for (const g of graves) {
+    const a = (4 * g.bearing * Math.PI) / 180;
+    sx += g.length * Math.cos(a);
+    sy += g.length * Math.sin(a);
+  }
+  if (!sx && !sy) return null;
+  const f = ((((Math.atan2(sy, sx) * 180) / Math.PI) / 4) % 90 + 90) % 90;
+  return [f, f + 90];
+}
+
+/** Smallest angle between two axes (undirected lines), 0..90. */
+export const axisGap = (a: number, b: number) => {
+  const d = Math.abs((((a - b) % 180) + 180) % 180);
+  return Math.min(d, 180 - d);
+};
+
+/** Cemeteries worth listing: ones with mapped graves first, then named ones with a usable outline. */
+export function cemeteryList(s: Sacred, limit = 8) {
+  const cems = s.cemeteries ?? [];
+  const byCem = new Map<number, SacredGrave[]>();
+  for (const g of s.graves ?? []) if (g.cemetery != null) (byCem.get(g.cemetery) ?? byCem.set(g.cemetery, []).get(g.cemetery)!).push(g);
+  const rows = cems.map((c, idx) => {
+    const graves = byCem.get(idx) ?? [];
+    const frame = graves.length >= 20 ? graveFrame(graves) : null;
+    const q = c.religion === "muslim" ? qibla(c.lat, c.lon) : null;
+    return { c, idx, graves: graves.length, frame, qibla: q, qiblaGap: frame && q != null ? Math.min(axisGap(frame[0], q), axisGap(frame[1], q)) : null };
+  });
+  const seen = new Set<string>();
+  return rows
+    .filter((r) => r.c.name || r.graves)
+    .sort((a, b) => b.graves - a.graves || (b.c.area_m2 ?? 0) - (a.c.area_m2 ?? 0))
+    .filter((r) => {
+      const k = r.c.name ?? `${r.idx}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, limit);
+}
+
+/** Fewest measurable places of worship for a city to appear in the cross-city comparison. */
+export const MIN_SACRED_BUILDINGS = 30;
+
+/** Per-city comparison across every city with sacred data: east-facing vs solstice-facing worship. */
+export function sacredComparison() {
+  return sacredCities()
+    .map((key) => {
+      const s = loadSacred(key)!;
+      const c = cities().find((x) => x.key === key);
+      return { key, name: c?.name ?? key, country: c?.country ?? "", ...worshipShares(s) };
+    })
+    .filter((r) => r.n >= MIN_SACRED_BUILDINGS)
+    .sort((a, b) => b.east - a.east);
+}
 
 const KAABA = { lat: 21.4225, lon: 39.8262 };
 /** Initial great-circle bearing (degrees from north) from a point to the Kaʿba: the qibla. */
@@ -136,14 +220,23 @@ export const wikiUrl = (tag: string | null) => {
 export function sacredLists(s: Sacred, limit = 24) {
   const named = s.places.filter((p) => p.name && p.kind === "worship");
   const score = (p: SacredPlace) => (p.wikipedia ? 4 : 0) + (p.heritage ? 2 : 0) + (p.built ? 1 : 0) + Math.min(p.length / 60, 1);
-  const solstice = named.filter((p) => p.solstice).sort((a, b) => score(b) - score(a));
+  const solsticeAll = named.filter((p) => p.solstice).sort((a, b) => score(b) - score(a));
+  const solstice = solsticeAll.slice(0, SACRED_LIST_MAX);
+  const solsticeMore = solsticeAll.length - solstice.length;
   const arc = named
     .filter((p) => !p.solstice && p.sunrise_days.length)
     .sort((a, b) => score(b) - score(a))
     .slice(0, limit);
-  const sites = s.sites.filter((x, i, arr) => arr.findIndex((y) => y.name === x.name) === i);
-  return { solstice, arc, sites };
+  // Named archaeological sites, documented ones first; the full set is on the map.
+  const sites = s.sites
+    .filter((x, i, arr) => arr.findIndex((y) => y.name === x.name) === i)
+    .sort((a, b) => Number(!!b.wikipedia) - Number(!!a.wikipedia) || Number(!!b.period) - Number(!!a.period))
+    .slice(0, SACRED_LIST_MAX);
+  return { solstice, solsticeMore, arc, sites };
 }
+
+/** Most solstice-facing buildings listed in a city's sidebar; the rest are on the map. */
+export const SACRED_LIST_MAX = 30;
 
 // ---- research data, matched to a city ----
 export function nearestSites(lat: number, lon: number, n = 3): (Site & { km: number })[] {

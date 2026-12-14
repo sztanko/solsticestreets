@@ -1233,3 +1233,130 @@
     margin: 14px 16px 0;
   }
 }
+
+/* ---- sacred cities comparison ---- */
+.cd-sc-fig {
+  margin: 2rem auto;
+  max-width: 760px;
+}
+.cd-sc-chart {
+  width: 100%;
+  height: auto;
+  font-family: var(--sans);
+}
+.cd-sc-city {
+  font-size: 12px;
+  fill: var(--ink);
+}
+.cd-sc-chart a:hover .cd-sc-city {
+  text-decoration: underline;
+}
+.cd-sc-east {
+  fill: #8a6a3f;
+}
+.cd-sc-sol {
+  fill: var(--sunrise);
+}
+.cd-sc-chance {
+  stroke: #7a7062;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.cd-sc-lab {
+  font-size: 10.5px;
+  fill: #7a7062;
+}
+.cd-sc-key {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+}
+.cd-sc-key .k {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  margin: 0 4px 0 12px;
+  vertical-align: middle;
+}
+.cd-sc-key .k.east {
+  background: #8a6a3f;
+}
+.cd-sc-key .k.sol {
+  background: var(--sunrise);
+}
+.cd-sc-key .k.chance {
+  height: 0;
+  border-top: 1px dashed #7a7062;
+}
+.cd-sc-hl {
+  list-style: none;
+  padding: 0;
+  margin: 2rem auto;
+  max-width: 1100px;
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.cd-sc-hl li {
+  background: #fbf6ec;
+  border: 1px solid #e4d8c4;
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+}
+.cd-sc-hl h3 {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  margin: 0.3rem 0 0.5rem;
+}
+.cd-sc-hl p {
+  margin: 0.4rem 0;
+  font-size: 0.95rem;
+}
+.cd-sc-city-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sunrise-ink);
+}
+.cd-sc-meta {
+  font-size: 0.82rem;
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cd-sc-caveat {
+  max-width: 760px;
+  margin: 1rem auto 0;
+}
+
+/* ---- city page: cemeteries, local note ---- */
+.cd-cem-stats {
+  font-size: 0.85rem;
+}
+.cd-sun-badge.cem {
+  background: #dfe5d6;
+  color: #4f5a45;
+}
+.cd-local-note {
+  margin: 2rem auto 0;
+  max-width: 760px;
+  padding: 1.2rem 1.4rem;
+  background: #fbf6ec;
+  border-left: 4px solid #c9a46a;
+  border-radius: 6px;
+}
+.cd-local-note h2 {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  margin: 0.2rem 0 0.6rem;
+}
+.cd-local-note .cd-sc-meta a {
+  margin-right: 0.6rem;
+}
+@media (max-width: 760px) {
+  .cd-local-note {
+    margin: 1.5rem 16px 0;
+  }
+}

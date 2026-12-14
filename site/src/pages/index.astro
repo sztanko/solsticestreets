@@ -7,6 +7,7 @@ import Charts from "../concept-b/Charts.astro";
 import Rose from "../concept-b/Rose.astro";
 import Bio from "../concept-d/Bio.astro";
 import ClaimsBox from "../concept-d/ClaimsBox.astro";
+import SacredCities from "../concept-d/SacredCities.astro";
 import { citySummaries } from "../concept-b/data";
 import { cities, ranked, loadSacred, sacredCities, meccaCheck, placeId, sacredLists, fmtInt, numWord, MIN_TOTAL_M, TOLERANCE } from "../concept-d/metrics";
 import { ancientPlanSvg } from "../concept-d/plan";
@@ -269,6 +270,17 @@ const heroCompact = ancientPlanSvg({ lat: 51.5, id: "heroc", compact: true });
           </li>
         ))}
       </ol>
+      <div class="cb-story">
+        <h3 class="cb-h3" id="sacred-cities">Beyond London: {numWord(sacredCities().length)} cities, measured</h3>
+        <p>
+          We repeated the measurement for cities with a long sacred history — churches, mosques, synagogues and
+          temples, and where OpenStreetMap has them, cemeteries and individual graves. The pattern is clear: where
+          a tradition asks buildings to face a direction, they do — liturgical east for churches, Mecca for mosques
+          and graves. The solstice almost never shows up on its own. Which makes the few places where it does more
+          interesting.
+        </p>
+      </div>
+      <SacredCities />
       <div class="cb-story">
         <div class="cd-test">
           <h3>A four-point test for your own discoveries</h3>

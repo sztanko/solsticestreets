@@ -1,0 +1,145 @@
+---
+// "Sacred cities": for every city with sacred-orientation data, how often its places of
+// worship face due east vs. a solstice line, against chance. Plus a few highlighted
+// findings (research 05), each deep-linking to the exact building or cemetery.
+// Every number is computed from site/sacred/*.json at build time.
+import Conf from "./Conf.astro";
+import { cities, cemeteryList, chance, loadSacred, placeId, sacredComparison, worshipShares, MIN_SACRED_BUILDINGS, TOLERANCE } from "./metrics";
+import { OBLIQUITY, sunriseAzimuth } from "./sun";
+
+interface Props {
+  /** Show the full per-city chart (home) or only the highlights (press). */
+  chart?: boolean;
+}
+const { chart = true } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const rows = sacredComparison();
+const ch = chance();
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const times = (x: number, c: number) => (x / c).toFixed(1).replace(/\.0$/, "");
+
+const city = (key: string) => cities().find((c) => c.key === key);
+const midwinterRise = (key: string) => {
+  const c = city(key);
+  return c ? sunriseAzimuth(-OBLIQUITY, c.lat) : null;
+};
+function find(key: string, re: RegExp) {
+  const s = loadSacred(key);
+  const p = s?.places.find((x) => x.name && re.test(x.name) && x.solstice);
+  return s && p ? { s, p } : null;
+}
+const link = (key: string, p: { lon: number; lat: number }) => `${base}cities/${key}/?tab=sacred&place=${placeId(p)}`;
+
+type Highlight = { city: string; title: string; text: string; href: string; conf?: "established" | "debated" | "weak"; ours?: boolean };
+const highlights: Highlight[] = [];
+
+const fl = find("florence__italy", /^Basilica di Santa Croce$/);
+if (fl) {
+  const sh = worshipShares(fl.s);
+  const solW = fl.s.places.filter((p) => p.kind === "worship" && p.solstice);
+  const winterShare = solW.length ? solW.filter((p) => p.which === "winter").length / solW.length : 0;
+  const topSol = rows.length ? rows.reduce((a, b) => (b.solstice > a.solstice ? b : a)).key === "florence__italy" : false;
+  highlights.push({
+    city: "Florence", title: "A whole city on the midwinter line",
+    text: `${pct(sh.solstice)} of Florence's measured churches face a solstice sunrise — ${times(sh.solstice, ch.solstice)}× chance${topSol ? ", the strongest in our set" : ""}${winterShare >= 0.75 ? ", almost all on the winter line" : ""}. Santa Croce's axis runs at ${fl.p.bearing.toFixed(1)}°; the midwinter sun rises at ${midwinterRise("florence__italy")!.toFixed(1)}°. Spread across the city, this looks like an inherited grid rather than individual intent — whether Roman Florentia was laid out on the solstice is unconfirmed.`,
+    href: link("florence__italy", fl.p), ours: true,
+  });
+}
+const ro = (() => {
+  const s = loadSacred("rome__italy");
+  const p = s?.places.find((x) => x.name === "Forum Romanum");
+  return s && p ? { s, p } : null;
+})();
+if (ro) {
+  const sh = worshipShares(ro.s);
+  highlights.push({
+    city: "Rome", title: "In Rome, it's the ruins that line up",
+    text: `Rome's churches face a solstice line at about chance (${pct(sh.solstice)}). The buildings that do line up are ancient: the Forum Romanum runs at ${ro.p.bearing.toFixed(1)}°, against a midwinter sunrise of ${midwinterRise("rome__italy")!.toFixed(1)}° — read the other way, towards the midwinter sunset.`,
+    href: link("rome__italy", ro.p), ours: true,
+  });
+}
+const vi = find("vienna__austria", /^Stephansdom$/);
+if (vi) {
+  highlights.push({
+    city: "Vienna", title: "St Stephen's and St Stephen's Day",
+    text: `The Stephansdom's axis is ${vi.p.bearing.toFixed(1)}°, close to Vienna's flat-horizon midwinter sunrise (${midwinterRise("vienna__austria")!.toFixed(1)}°). It is popularly said to face sunrise on St Stephen's Day, 26 December. On a flat horizon the dates don't quite match (${[...vi.p.sunrise_days].reverse().join(" and ")}); the story would need the real hills on the horizon to work. Unverified.`,
+    href: link("vienna__austria", vi.p), conf: "weak",
+  });
+}
+const ca = (() => {
+  const s = loadSacred("cairo__egypt");
+  const top = s ? cemeteryList(s, 1)[0] : null;
+  return s && top && top.frame && top.qiblaGap != null ? { s, top } : null;
+})();
+if (ca) {
+  const f = ca.top.frame!;
+  highlights.push({
+    city: "Cairo", title: "The City of the Dead faces Mecca, not the sun",
+    text: `${ca.top.graves.toLocaleString("en-GB")} tombs in Cairo's Northern Cemetery are mapped one by one. They lie in rows at ${f[0].toFixed(0)}° and ${f[1].toFixed(0)}° — within ${ca.top.qiblaGap!.toFixed(0)}° of the direction of Mecca (${ca.top.qibla!.toFixed(0)}°), and nowhere near the midwinter sunrise (${midwinterRise("cairo__egypt")!.toFixed(0)}°). The few degrees' offset fits the historical Cairene qibla that historians of science have described.`,
+    href: link("cairo__egypt", ca.top.c), ours: true,
+  });
+}
+const ed = loadSacred("edinburgh__united_kingdom");
+if (ed) {
+  const sh = worshipShares(ed);
+  const leaders = rows.filter((r) => r.key !== "edinburgh__united_kingdom").slice(0, 2).map((r) => r.name);
+  highlights.push({
+    city: "Edinburgh", title: "Edinburgh doesn't bother with east",
+    text: `Only ${pct(sh.east)} of Edinburgh's places of worship face due east — no more than chance (${pct(ch.east)}). Post-Reformation Presbyterian Scotland was famously indifferent to orientation; compare ${leaders.join(" or ")} at the top of the chart.`,
+    href: `${base}cities/edinburgh__united_kingdom/?tab=sacred`, ours: true,
+  });
+}
+
+// Chart geometry
+const max = Math.max(...rows.map((r) => Math.max(r.east, r.solstice)), ch.solstice) * 1.08;
+const W = 640, rowH = 22, left = 150, top = 30;
+const x = (v: number) => left + (v / max) * (W - left - 20);
+const H = top + rows.length * rowH + 30;
+---
+
+<div class="cd-sc">
+  {chart && rows.length > 0 && (
+    <figure class="cb-figure cd-sc-fig">
+      <figcaption class="cb-fig-head">
+        <span class="cb-fig-no">Sacred cities</span>
+        <strong>East is the rule; the solstice is the exception</strong>
+        <span>Share of each city's places of worship whose axis lies within {TOLERANCE}° of due east, and within {TOLERANCE}° of a solstice sunrise line — against what randomly oriented buildings would give. {rows.length} cities with at least {MIN_SACRED_BUILDINGS} measurable buildings.</span>
+      </figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} class="cd-sc-chart" role="img" aria-label="East-facing and solstice-facing shares per city">
+        <line x1={x(ch.east)} x2={x(ch.east)} y1={top - 8} y2={H - 24} class="cd-sc-chance east" />
+        <line x1={x(ch.solstice)} x2={x(ch.solstice)} y1={top - 8} y2={H - 24} class="cd-sc-chance sol" />
+        <text x={x(ch.east)} y={top - 12} class="cd-sc-lab" text-anchor="middle">chance, east</text>
+        <text x={x(ch.solstice)} y={H - 10} class="cd-sc-lab" text-anchor="middle">chance, solstice</text>
+        {rows.map((r, i) => {
+          const y = top + i * rowH;
+          return (
+            <a href={`${base}cities/${r.key}/?tab=sacred`}>
+              <text x={left - 8} y={y + 12} text-anchor="end" class="cd-sc-city">{r.name}</text>
+              <rect x={left} y={y + 2} width={Math.max(x(r.east) - left, 1)} height={8} class="cd-sc-east"><title>{r.name}: {pct(r.east)} face due east ({r.n} buildings)</title></rect>
+              <rect x={left} y={y + 11} width={Math.max(x(r.solstice) - left, 1)} height={8} class="cd-sc-sol"><title>{r.name}: {pct(r.solstice)} face a solstice sunrise</title></rect>
+            </a>
+          );
+        })}
+      </svg>
+      <p class="cd-sc-key"><span class="k east"></span> due east <span class="k sol"></span> a solstice sunrise <span class="k chance"></span> what chance gives</p>
+    </figure>
+  )}
+  {highlights.length > 0 && (
+    <ol class="cd-sc-hl">
+      {highlights.map((h) => (
+        <li>
+          <span class="cd-sc-city-tag">{h.city}</span>
+          <h3>{h.title}</h3>
+          <p>{h.text}</p>
+          <p class="cd-sc-meta">{h.conf ? <Conf c={h.conf} /> : <span class="cd-calc">our measurement</span>} <a href={h.href}>See it on the map →</a></p>
+        </li>
+      ))}
+    </ol>
+  )}
+  <p class="cd-fine cd-sc-caveat">
+    A caution on all of these percentages: buildings in one city aren't independent. Churches share a street grid, a
+    river or a ridge, so a city whose old grid happens to run along a solstice bearing gets a cluster of “solstice”
+    churches for free. Treat a high share as worth a look, not as proof. Footprints come from OpenStreetMap, the
+    axis is measured from each building's walls, and cemetery outlines are weak evidence — they follow plots and roads.
+  </p>
+</div>
