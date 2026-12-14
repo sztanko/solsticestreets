@@ -1,13 +1,13 @@
 ---
-import Layout from "../../../concept-d/Layout.astro";
-import Conf from "../../../concept-d/Conf.astro";
-import { cities, ranked, cityFacts, loadSacred, fmtInt, MIN_TOTAL_M } from "../../../concept-d/metrics";
-import { HOOKS, MYTHS } from "../../../concept-d/data/hooks";
-import { SITES } from "../../../concept-d/data/sites";
-import { TRADITIONS } from "../../../concept-d/data/traditions";
+import Layout from "../../concept-d/Layout.astro";
+import Conf from "../../concept-d/Conf.astro";
+import { cities, ranked, cityFacts, loadSacred, fmtInt, MIN_TOTAL_M } from "../../concept-d/metrics";
+import { HOOKS, MYTHS } from "../../concept-d/data/hooks";
+import { SITES } from "../../concept-d/data/sites";
+import { TRADITIONS } from "../../concept-d/data/traditions";
 
 const base = import.meta.env.BASE_URL;
-const d = `${base}concept-d/`;
+const d = `${base}`;
 const all = cities();
 const withData = all.filter((c) => c.hasData);
 const top = ranked();

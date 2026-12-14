@@ -50,7 +50,7 @@ export function initSearch(root: HTMLElement) {
   let results: SearchCity[] = [];
   let active = 0;
 
-  const go = (c: SearchCity) => (window.location.href = `${base}concept-d/cities/${c.k}/`);
+  const go = (c: SearchCity) => (window.location.href = `${base}cities/${c.k}/`);
 
   const render = () => {
     if (!results.length) {

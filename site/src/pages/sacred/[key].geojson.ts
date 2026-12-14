@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
-import { loadSacred } from "../../../concept-d/metrics";
+import { loadSacred } from "../../concept-d/metrics";
 
 // One GeoJSON per city that has sacred-orientation data: footprints, plus a
 // ray along each building's axis toward the sunrise it faces.

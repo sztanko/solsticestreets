@@ -1,4 +1,4 @@
-import { walkingSunriseSvg } from "../../../concept-d/sun";
+import { walkingSunriseSvg } from "../../concept-d/sun";
 
 // Downloadable, self-contained (animated) version of the home-page hero.
 export function GET() {

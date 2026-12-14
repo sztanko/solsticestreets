@@ -1,6 +1,6 @@
-import { loadStats } from "../../../lib/cities";
-import { ranked } from "../../../concept-d/metrics";
-import { roseSvg } from "../../../concept-d/rose";
+import { loadStats } from "../../lib/cities";
+import { ranked } from "../../concept-d/metrics";
+import { roseSvg } from "../../concept-d/rose";
 
 // Street-bearing roses as standalone SVGs for the press kit (top cities only, to keep the build small).
 export function getStaticPaths() {

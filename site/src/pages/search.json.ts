@@ -1,4 +1,4 @@
-import { cities } from "../../concept-d/metrics";
+import { cities } from "../concept-d/metrics";
 
 // Static search index for the city autocomplete.
 export function GET() {
