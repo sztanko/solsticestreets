@@ -1,0 +1,58 @@
+---
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/inter";
+import "./styles.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const {
+  title,
+  description = "Which streets line up with the sunrise and sunset on the midwinter solstice? A data story across 904 cities.",
+} = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={`${base}favicon.ico`} />
+  </head>
+  <body class="cb">
+    <header class="cb-masthead">
+      <a class="cb-wordmark" href={`${base}concept-b/`}>Solstice <em>Streets</em></a>
+      <nav>
+        <a href={`${base}concept-b/#story`}>The story</a>
+        <a href={`${base}concept-b/#cities`}>Find a city</a>
+        <a href={`${base}concept-b/#method`}>Method</a>
+      </nav>
+    </header>
+    <slot />
+    <footer class="cb-footer" id="method">
+      <div class="cb-col">
+        <h2>How this was made</h2>
+        <p>
+          Street geometry comes from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, refreshed
+          monthly. For each city we split every street into straight segments, measured their bearing, and compared it
+          with the direction of sunrise and sunset on the December solstice, calculated for that spot with{" "}
+          <a href="https://rhodesmill.org/pyephem/">PyEphem</a>. A segment counts as aligned when it is within 3° of
+          either line and at least 100&nbsp;m long.
+        </p>
+        <p>
+          The <strong>alignment index</strong> compares the share of a city's street length that falls within 3° of the
+          two sun lines with the share a city of randomly oriented streets would have (12 in 180 degrees). An index of 2
+          means twice as much as chance.
+        </p>
+        <p class="cb-credits">
+          Maps by <a href="https://openfreemap.org/">OpenFreeMap</a> and <a href="https://maplibre.org/">MapLibre</a>.
+          Open source at <a href="https://github.com/sztanko/solsticestreets">github.com/sztanko/solsticestreets</a>.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
