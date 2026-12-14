@@ -85,7 +85,7 @@ if (ed) {
   const leaders = rows.filter((r) => r.key !== "edinburgh__united_kingdom").slice(0, 2).map((r) => r.name);
   highlights.push({
     city: "Edinburgh", title: "Edinburgh doesn't bother with east",
-    text: `Only ${pct(sh.east)} of Edinburgh's places of worship face due east — no more than chance (${pct(ch.east)}). Post-Reformation Presbyterian Scotland was famously indifferent to orientation; compare ${leaders.join(" or ")} at the top of the chart.`,
+    text: `Only ${pct(sh.east)} of Edinburgh's places of worship face due east — no more than chance (${pct(ch.east)}). Our guess, not a sourced finding: after the Reformation, Scotland's Presbyterian churches may simply have cared less about facing east. Compare ${leaders.join(" or ")} at the top of the chart.`,
     href: `${base}cities/edinburgh__united_kingdom/?tab=sacred`, ours: true,
   });
 }
