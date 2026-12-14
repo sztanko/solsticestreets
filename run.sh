@@ -41,7 +41,7 @@ function get_streets() {
     local f=$1
     local filename=$(basename -- "$f")
     local key="${filename%%.*}"
-    osmium export $f -f geojsonseq -O -r -o /dev/stdout | grep LineString | python python/run.py /dev/stdin $geojson_destination/$key 2020-12-21
+    osmium export $f -f geojsonseq -x print_record_separator=false -O -o /dev/stdout | grep LineString | python python/run.py /dev/stdin $geojson_destination/$key 2020-12-21
 
 }
 export -f get_streets
