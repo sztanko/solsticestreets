@@ -4,7 +4,7 @@
 // findings (research 05), each deep-linking to the exact building or cemetery.
 // Every number is computed from site/sacred/*.json at build time.
 import Conf from "./Conf.astro";
-import { cities, cemeteryList, chance, loadSacred, placeId, sacredComparison, worshipShares, MIN_SACRED_BUILDINGS, TOLERANCE } from "./metrics";
+import { cities, cemeteryList, chance, loadSacred, placeId, sacredComparison, worshipShares, MIN_SACRED_BUILDINGS, SOUTH_FACING_HALLS, TOLERANCE } from "./metrics";
 import { OBLIQUITY, sunriseAzimuth } from "./sun";
 
 interface Props {
@@ -13,6 +13,7 @@ interface Props {
 }
 const { chart = true } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const southHalls = [...SOUTH_FACING_HALLS].filter((k) => loadSacred(k)).map((k) => cities().find((c) => c.key === k)?.name ?? k);
 const rows = sacredComparison();
 const ch = chance();
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -103,7 +104,7 @@ const H = top + rows.length * rowH + 30;
       <figcaption class="cb-fig-head">
         <span class="cb-fig-no">Sacred cities</span>
         <strong>East is the rule; the solstice is the exception</strong>
-        <span>Share of each city's places of worship whose axis lies within {TOLERANCE}° of due east, and within {TOLERANCE}° of a solstice sunrise line — against what randomly oriented buildings would give. {rows.length} cities with at least {MIN_SACRED_BUILDINGS} measurable buildings.</span>
+        <span>Share of each city's places of worship whose axis lies within {TOLERANCE}° of due east, and within {TOLERANCE}° of a solstice sunrise line — against what randomly oriented buildings would give. {rows.length} cities with at least {MIN_SACRED_BUILDINGS} measurable buildings.{southHalls.length > 0 && <> {southHalls.join(", ")} left out: its traditional halls face south across their long side, so the measured axis runs east–west — see the city's local note.</>}</span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} class="cd-sc-chart" role="img" aria-label="East-facing and solstice-facing shares per city">
         <line x1={x(ch.east)} x2={x(ch.east)} y1={top - 8} y2={H - 24} class="cd-sc-chance east" />

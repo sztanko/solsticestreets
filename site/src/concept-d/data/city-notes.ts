@@ -34,6 +34,18 @@ export const CITY_NOTES: CityNote[] = [
       { label: "Guðjón Samúelsson (Wikipedia)", url: "https://en.wikipedia.org/wiki/Gu%C3%B0j%C3%B3n_Sam%C3%BAelsson" },
     ],
   },
+  {
+    key: "beijing__china",
+    title: "Why Beijing's temples look “east-facing” here",
+    axis: 0,
+    subject: "The city's north–south ceremonial axis",
+    body:
+      "Imperial Beijing is laid out north–south: the palace, the main gates and the great altars sit on a cardinal axis, and the solstice enters through ritual rather than through the plan — the emperor sacrificed at the Temple of Heaven's south altar at the winter solstice and at the Altar of Earth in the north at the summer one. Traditional halls on that plan are broad buildings entered on their long south side, so the long axis our method measures runs east–west even though the hall faces south. Read this city's “due east” share as “faces south”.",
+    verdict:
+      "Cardinal, not solstitial. The interpretation of the hall footprints is ours; the north–south layout and the solstice rituals are documented.",
+    conf: "established",
+    sources: [{ label: "Temple of Heaven — UNESCO World Heritage", url: "https://whc.unesco.org/en/list/881/" }],
+  },
 ];
 
 export const noteFor = (key: string) => CITY_NOTES.find((n) => n.key === key) ?? null;

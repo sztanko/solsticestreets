@@ -158,6 +158,14 @@ export function cemeteryList(s: Sacred, limit = 8) {
 export const MIN_SACRED_BUILDINGS = 30;
 
 /** Per-city comparison across every city with sacred data: east-facing vs solstice-facing worship. */
+/**
+ * Cities whose traditional halls are broad buildings entered on a long south side
+ * (imperial Chinese planning): their footprint axis runs east-west although they
+ * face south, so an "east" share there would be a misreading. Left out of the
+ * cross-city comparison; each has a Local note explaining why.
+ */
+export const SOUTH_FACING_HALLS = new Set(["beijing__china"]);
+
 export function sacredComparison() {
   return sacredCities()
     .map((key) => {
@@ -165,7 +173,7 @@ export function sacredComparison() {
       const c = cities().find((x) => x.key === key);
       return { key, name: c?.name ?? key, country: c?.country ?? "", ...worshipShares(s) };
     })
-    .filter((r) => r.n >= MIN_SACRED_BUILDINGS)
+    .filter((r) => r.n >= MIN_SACRED_BUILDINGS && !SOUTH_FACING_HALLS.has(r.key))
     .sort((a, b) => b.east - a.east);
 }
 
