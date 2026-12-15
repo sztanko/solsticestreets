@@ -47,8 +47,10 @@ fetch it from there at runtime. Pages are generated from `config/cities.json`.
 cemeteries and mapped graves in a city, the axis of each footprint (from its
 walls) and the days of the year the sun rises along it. Results live in
 `site/sacred/<city_key>.sacred.json`; a city gets an "Old & sacred" tab on the
-site only when that file exists. To add a city (needs `jq`, `curl` and the
-`.venv`):
+site only when that file exists. The monthly pipeline (`run.sh`) produces it
+for every city from the planet file, alongside the streets, and the automatic
+data PR commits it. To add or refresh a single city by hand between runs
+(needs `jq`, `curl` and the `.venv`):
 
 ```
 scripts/sacred/fetch.sh rome__italy        # Overpass download into ./sacred-work (gitignored)

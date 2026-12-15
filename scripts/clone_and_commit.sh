@@ -5,6 +5,7 @@ set -x
 source=`realpath $1`
 cities_file=`realpath $2`
 destination=`realpath $3`
+sacred_source=${4:+`realpath $4`}
 
 project="solsticestreets"
 project_host="sztanko"
@@ -12,6 +13,7 @@ project_main_branch="master"
 # repo="git@github.com:$project_host/$project.git"
 repo="https://$GIT_TOKEN@github.com/$project_host/$project.git"
 file_location="site/cities"
+sacred_location="site/sacred"
 config_location="config/"
 reviewer="sztanko"
 parent_destination="$(dirname "$destination")"
@@ -38,6 +40,13 @@ git checkout -b $COMMIT_BRANCH
 
 # adding geojson files
 cp -r $source/*json $file_location
+# adding sacred-place orientation data (per city; cities that failed keep last month's file)
+if [ -n "$sacred_source" ] && ls $sacred_source/*.sacred.json >/dev/null 2>&1; then
+    mkdir -p $sacred_location
+    cp $sacred_source/*.sacred.json $sacred_location/
+    git add $sacred_location/
+fi
+
 # adding config file, in case it was enriched
 cp $cities_file $config_location
 

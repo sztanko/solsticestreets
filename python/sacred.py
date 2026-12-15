@@ -133,7 +133,7 @@ def main(src, cities, key, out):
     bbox = box(w, s, e, n)
     lat_c = (s + n) / 2
     winter = sunrise_az(-23.44, lat_c); summer = sunrise_az(23.44, lat_c)
-    feats = [json.loads(line) for line in open(src)]
+    feats = [json.loads(line) for line in open(src) if line.strip()]
 
     # pass 1: cemeteries
     cemeteries, cem_geoms, cseen = [], [], set()

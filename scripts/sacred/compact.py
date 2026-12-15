@@ -16,4 +16,8 @@ def clean(o):
 
 
 d = json.load(open(sys.argv[1]))
+if not (d.get("places") or d.get("cemeteries") or d.get("sites")):
+    # Nothing measurable: write no file, so the site shows no Old & sacred tab.
+    print(f"compact: nothing to install for {sys.argv[1]}", file=sys.stderr)
+    sys.exit(0)
 json.dump(clean(d), open(sys.argv[2], "w"), separators=(",", ":"), ensure_ascii=False)
