@@ -20,6 +20,12 @@ log = logging.getLogger(__file__)
 DELAY = 1
 
 MAX_AREA_SQKM = 10000
+# Nominatim sometimes answers with a point (a city node) rather than an area,
+# which left ~40 cities with boxes metres wide and no streets at all. Any side
+# narrower than MIN_SPAN_DEG is widened to PAD_SPAN_DEG around its centre,
+# the size most cities in config/cities.json already use.
+MIN_SPAN_DEG = 0.05
+PAD_SPAN_DEG = 0.32
 
 # Filter chinese cities:
 # cat config/cities.json | jq -r '[].[] | select(.country | contains("China"))]' > config/cities_china.json
@@ -82,6 +88,22 @@ def enforce_float_coordinates(city: dict):
     return city
 
 
+def pad_degenerate_bb(city: dict) -> bool:
+    """Widen a point-like bounding box; returns True if it was changed."""
+    (x0, y0), (x1, y1) = city["bb"]
+    changed = False
+    if x1 - x0 < MIN_SPAN_DEG:
+        cx = (x0 + x1) / 2
+        x0, x1 = round(cx - PAD_SPAN_DEG / 2, 7), round(cx + PAD_SPAN_DEG / 2, 7)
+        changed = True
+    if y1 - y0 < MIN_SPAN_DEG:
+        cy = (y0 + y1) / 2
+        y0, y1 = round(cy - PAD_SPAN_DEG / 2, 7), round(cy + PAD_SPAN_DEG / 2, 7)
+        changed = True
+    city["bb"] = ((x0, y0), (x1, y1))
+    return changed
+
+
 def dedup_cities(cities: list) -> list:
     out = []
     city_set = set()
@@ -113,6 +135,9 @@ def enrich(city_list: list, ignore_failed_cities: bool = False, lookup_large_are
                 d["bb"] = get_bb_city(geolocator, d["name"], d["country"])
                 stats["bb_lookup"] += 1
             d = enforce_float_coordinates(d)
+            if pad_degenerate_bb(d):
+                log.warning(f"Bounding box for {d['name']}, {d['country']} was point-like; padded to {d['bb']}")
+                stats["bb_padded"] += 1
             if d["bb"]:
                 area = get_bb_area(d["bb"])
                 d["area"] = int(area)
