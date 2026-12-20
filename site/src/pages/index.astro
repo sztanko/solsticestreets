@@ -73,8 +73,9 @@ const bCities = citySummaries().filter((c) => c.hasData);
 const riyadh = meccaCheck("riyadh__saudi_arabia");
 const montreal = all.find((c) => c.key === "montreal__canada");
 const mardelplata = all.find((c) => c.key === "mar_del_plata__argentina");
-const hero = ancientPlanSvg({ lat: 51.5, id: "hero" });
-const heroCompact = ancientPlanSvg({ lat: 51.5, id: "heroc", compact: true });
+const paper = `${import.meta.env.BASE_URL}parchment.webp`;
+const hero = ancientPlanSvg({ lat: 51.5, id: "hero", paper });
+const heroCompact = ancientPlanSvg({ lat: 51.5, id: "heroc", compact: true, paper });
 ---
 
 <Layout title="Solstice Streets — where the sun, the street and the sacred line up" active="story">

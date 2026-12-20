@@ -18,9 +18,16 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 14px 32px;
-  background: color-mix(in srgb, var(--paper) 92%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--paper);
   border-bottom: 1px solid var(--rule);
+}
+/* Re-blurring the page under a sticky bar on every scroll frame is costly on
+   phones and barely visible at this opacity, so only desktops get it. */
+@media (hover: hover) and (pointer: fine) {
+  .cd-masthead {
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(8px);
+  }
 }
 .cd-masthead nav {
   display: flex;
