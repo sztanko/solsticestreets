@@ -50,7 +50,9 @@
   #dl .sun circle { fill: #efe2c3; stroke: #7a2914; stroke-width: 1.3; } #dl .sun line { stroke: #7a2914; stroke-width: 1.2; }
   #dl .wall { fill: url(#dl-hatch); stroke: #3b2a17; stroke-width: 1.5; } #dl .cella { fill: #ead9b3; stroke: #3b2a17; stroke-width: 1.2; }
   #dl .temple circle { fill: #3b2a17; }
-  @media (prefers-reduced-motion: no-preference) {
+  /* Draw-on only where it is cheap: each frame repaints the whole plan, which on
+     phones competes with scrolling. Touch devices get the finished drawing. */
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     #dl .sl { stroke-dashoffset: 1; animation: dl-draw 2.6s ease-out .4s forwards; }
     #dl .sl.summer { animation-delay: 1.1s; }
   }
