@@ -58,3 +58,14 @@ scripts/sacred/run_city.sh rome__italy     # compute + install into site/sacred/
 ```
 
 Set `OVERPASS_URL` to use a mirror if overpass-api.de is overloaded.
+
+## Home-page illustration
+
+The hero is drawn in code (`site/art/scene.js`, `site/art/places.js`) with the
+Rune kit from [Inkloop](https://github.com/kevintngo/inkloop) (MIT, vendored in
+`site/art/rune/`). The site serves only the exported images. After changing the
+drawing, re-export them (needs Playwright with Chromium):
+
+```
+cd site && PLAYWRIGHT=/path/to/node_modules/playwright node art/render.mjs
+```

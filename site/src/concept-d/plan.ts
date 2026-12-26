@@ -63,14 +63,8 @@ function alongLine(cx: number, cy: number, az: number, dist: number, offset: num
   return `<text class="${cls}" x="${f(px)}" y="${f(py)}" text-anchor="middle" transform="rotate(${f(ang)} ${f(px)} ${f(py)})">${text}</text>`;
 }
 
-/**
- * `paper`: URL of the pre-baked parchment tile (scripts/make-parchment.mjs). When given,
- * the plan uses no SVG filters at all — live feTurbulence/displacement over the whole
- * hero made scrolling lag on phones. Without it (the downloadable SVG) the texture and
- * ink wobble are drawn with filters, so the file stands alone.
- */
-export function ancientPlanSvg(opts: { lat?: number; id?: string; compact?: boolean; paper?: string } = {}): string {
-  const { lat = 51.5, id = "plan", compact = false, paper } = opts;
+export function ancientPlanSvg(opts: { lat?: number; id?: string; compact?: boolean } = {}): string {
+  const { lat = 51.5, id = "plan", compact = false } = opts;
   const W = compact ? 820 : 1200;
   const H = compact ? 980 : 780;
   const M = compact ? 22 : 30; // outer margin
@@ -269,7 +263,7 @@ export function ancientPlanSvg(opts: { lat?: number; id?: string; compact?: bool
 <desc id="${id}-d">An antiquarian-style ground plan of an invented stone ring, avenue and temple. Lines run out to midwinter sunrise (${Math.round(decRise)}°), midwinter sunset (${Math.round(360 - decRise)}°), midsummer sunrise (${Math.round(juneRise)}°) and midsummer sunset (${Math.round(360 - juneRise)}°), computed for ${fmtLat(lat)}.</desc>
 <defs>
   <radialGradient id="${id}-vig" cx="50%" cy="48%" r="70%"><stop offset="0.55" stop-color="#ead9b3" stop-opacity="0"/><stop offset="1" stop-color="#b88f55" stop-opacity=".55"/></radialGradient>
-  ${paper ? `<pattern id="${id}-paper" width="600" height="600" patternUnits="userSpaceOnUse"><image href="${paper}" width="600" height="600"/></pattern>` : `<filter id="${id}-grain" x="0" y="0" width="100%" height="100%">
+  <filter id="${id}-grain" x="0" y="0" width="100%" height="100%">
     <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
     <feColorMatrix in="n" type="matrix" values="0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .16  0 0 0 -1.1 .62"/>
   </filter>
@@ -280,7 +274,7 @@ export function ancientPlanSvg(opts: { lat?: number; id?: string; compact?: bool
   <filter id="${id}-ink" x="-5%" y="-5%" width="110%" height="110%">
     <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="11" result="t"/>
     <feDisplacementMap in="SourceGraphic" in2="t" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>`}
+  </filter>
   <pattern id="${id}-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="4" stroke="#3b2a17" stroke-width="1.1"/></pattern>
   <pattern id="${id}-hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-50)"><line x1="0" y1="0" x2="0" y2="5" stroke="#3b2a17" stroke-width=".8"/></pattern>
   <clipPath id="${id}-town"><path d="${townClip}"/></clipPath>
@@ -324,13 +318,11 @@ export function ancientPlanSvg(opts: { lat?: number; id?: string; compact?: bool
   }
   @keyframes ${id}-draw { to { stroke-dashoffset: 0; } }
 </style>
-${paper
-  ? `<rect width="${W}" height="${H}" fill="url(#${id}-paper)"/>`
-  : `<rect width="${W}" height="${H}" fill="#ead9b3"/>
+<rect width="${W}" height="${H}" fill="#ead9b3"/>
 <rect width="${W}" height="${H}" filter="url(#${id}-blot)" opacity=".5"/>
-<rect width="${W}" height="${H}" filter="url(#${id}-grain)" opacity=".55"/>`}
+<rect width="${W}" height="${H}" filter="url(#${id}-grain)" opacity=".55"/>
 <rect width="${W}" height="${H}" fill="url(#${id}-vig)"/>
-<g${paper ? "" : ` filter="url(#${id}-ink)"`}>
+<g filter="url(#${id}-ink)">
   <rect class="ink" x="${M}" y="${M}" width="${W - 2 * M}" height="${H - 2 * M}" stroke-width="2.4"/>
   <rect class="ink" x="${M + 6}" y="${M + 6}" width="${W - 2 * M - 12}" height="${H - 2 * M - 12}" stroke-width=".8"/>
   <rect class="ink" x="${fx0}" y="${fy0}" width="${fx1 - fx0}" height="${fy1 - fy0}" stroke-width="1.2"/>

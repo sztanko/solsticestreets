@@ -10,7 +10,6 @@ import ClaimsBox from "../concept-d/ClaimsBox.astro";
 import SacredCities from "../concept-d/SacredCities.astro";
 import { citySummaries } from "../concept-b/data";
 import { cities, ranked, loadSacred, sacredCities, meccaCheck, placeId, sacredLists, fmtInt, numWord, MIN_TOTAL_M, TOLERANCE } from "../concept-d/metrics";
-import { ancientPlanSvg } from "../concept-d/plan";
 import { dayLength, OBLIQUITY } from "../concept-d/sun";
 import { SITES, NOT_SOLSTICE, EVENT_LABEL } from "../concept-d/data/sites";
 import { TRADITIONS } from "../concept-d/data/traditions";
@@ -73,9 +72,10 @@ const bCities = citySummaries().filter((c) => c.hasData);
 const riyadh = meccaCheck("riyadh__saudi_arabia");
 const montreal = all.find((c) => c.key === "montreal__canada");
 const mardelplata = all.find((c) => c.key === "mar_del_plata__argentina");
-const paper = `${import.meta.env.BASE_URL}parchment.webp`;
-const hero = ancientPlanSvg({ lat: 51.5, id: "hero", paper });
-const heroCompact = ancientPlanSvg({ lat: 51.5, id: "heroc", compact: true, paper });
+// Storybook plate drawn in art/scene.js and exported by art/render.mjs: plain images, no runtime drawing.
+const art = `${import.meta.env.BASE_URL}hero/`;
+const wide = (ext: string) => `${art}street-wide-1280.${ext} 1280w, ${art}street-wide.${ext} 2400w`;
+const wideSizes = "(min-width: 1240px) 1176px, calc(100vw - 64px)";
 ---
 
 <Layout title="Solstice Streets — where the sun, the street and the sacred line up" active="story">
@@ -91,11 +91,25 @@ const heroCompact = ancientPlanSvg({ lat: 51.5, id: "heroc", compact: true, pape
         </p>
       </div>
       <figure class="cd-hero-art">
-        <div class="cd-plan-wide"><Fragment set:html={hero} /></div>
-        <div class="cd-plan-compact"><Fragment set:html={heroCompact} /></div>
+        <picture>
+          <source media="(max-width: 760px)" type="image/avif" srcset={`${art}street-tall.avif`} width="900" height="1160" />
+          <source media="(max-width: 760px)" type="image/webp" srcset={`${art}street-tall.webp`} width="900" height="1160" />
+          <source type="image/avif" srcset={wide("avif")} sizes={wideSizes} />
+          <img
+            src={`${art}street-wide-1280.webp`}
+            srcset={wide("webp")}
+            sizes={wideSizes}
+            width="1600"
+            height="960"
+            fetchpriority="high"
+            decoding="async"
+            alt="Storybook illustration: a great smiling sun rises at the end of a golden street on a snowy morning. A child with a lantern and a black cat watch it from the street, between a passage tomb, a chapel, an Egyptian temple gateway, the Temple of Heaven and ordinary houses, with a row of towers on the hill."
+          />
+        </picture>
         <figcaption>
-          An imagined sanctuary, drawn at the latitude of London; the angles are real. Its avenue, temple and the later
-          town all follow the lines on which the sun rises and sets at the solstices.
+          Midwinter sunrise in an imagined town. Around the houses stand places that kept an appointment with the solstice
+          sun: a passage tomb like Newgrange, a gateway like Karnak's, the thirteen towers of Chankillo on the ridge, and
+          Beijing's Temple of Heaven, where the solstice lived in ritual rather than in the plan.
         </figcaption>
       </figure>
     </section>

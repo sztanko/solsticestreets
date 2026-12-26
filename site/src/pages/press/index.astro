@@ -51,6 +51,7 @@ const deg = (x: number) => `${Math.round(x)}°`;
 const regions = [...new Set(HOOKS.map((h) => h.region))];
 const cite = `Solstice Streets, https://sztanko.github.io/solsticestreets/, data © OpenStreetMap contributors, accessed ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`;
 const downloads = [
+  { href: `${d}hero/solstice-street-press.jpg`, label: "“Midwinter sunrise” — the home-page illustration (JPEG, 3200 × 1920)" },
   { href: `${d}media/sanctuary-plan.svg`, label: "“An imagined sanctuary” — antiquarian plan with the solstice lines (SVG)" },
   ...top.slice(0, 3).map((c) => ({ href: `${d}media/rose-${c.key}.svg`, label: `Street-bearing rose: ${c.name}` })),
   { href: `${d}media/rose-london__united_kingdom.svg`, label: "Street-bearing rose: London" },

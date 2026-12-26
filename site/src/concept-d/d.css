@@ -126,7 +126,7 @@
 .cd-hero-art {
   margin: 0;
 }
-.cd-hero-art svg {
+.cd-hero-art img {
   display: block;
   width: 100%;
   height: auto;
@@ -1012,7 +1012,7 @@
   .cd-hero-art {
     margin: 0 -16px;
   }
-  .cd-hero-art svg {
+  .cd-hero-art img {
     border-radius: 0;
   }
   .cd-wide,
@@ -1091,23 +1091,6 @@
 @media (max-width: 760px) {
   .cd-hero-art figcaption {
     padding: 0 16px;
-  }
-}
-
-/* ---- antiquarian plan hero ---- */
-.cd-hero-art .plan {
-  border-radius: 3px;
-  box-shadow: 0 1px 0 rgba(60, 40, 15, 0.25), 0 26px 60px -34px rgba(60, 40, 15, 0.7);
-}
-.cd-plan-compact {
-  display: none;
-}
-@media (max-width: 760px) {
-  .cd-plan-wide {
-    display: none;
-  }
-  .cd-plan-compact {
-    display: block;
   }
 }
 
