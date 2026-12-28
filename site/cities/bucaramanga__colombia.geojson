@@ -66,7 +66,7 @@
         "name": "Calle 19 Norte",
         "type": "residential",
         "slope": 64.91513730623768,
-        "sun_diff": 1.5709536119982772,
+        "sun_diff": 1.5709262912415909,
         "length": 119.00616524830583
       }
     },
@@ -89,7 +89,7 @@
         "name": "Calle 22 Norte",
         "type": "residential",
         "slope": 64.17074987806845,
-        "sun_diff": 2.3153410401675103,
+        "sun_diff": 2.315313719410824,
         "length": 133.05991358681214
       }
     },
@@ -112,7 +112,7 @@
         "name": "Calle 22 Norte",
         "type": "residential",
         "slope": 64.17192591415787,
-        "sun_diff": 2.3141650040780917,
+        "sun_diff": 2.3141376833214053,
         "length": 149.66044612350865
       }
     },
@@ -365,7 +365,7 @@
         "name": "Calle 21 Norte",
         "type": "residential",
         "slope": 63.518200812597115,
-        "sun_diff": 2.967890105638844,
+        "sun_diff": 2.9678627848821577,
         "length": 139.68793707111598
       }
     },
@@ -388,7 +388,7 @@
         "name": "Calle 21 Norte",
         "type": "residential",
         "slope": 63.73325752167585,
-        "sun_diff": 2.7528333965601064,
+        "sun_diff": 2.75280607580342,
         "length": 147.08309112649826
       }
     },
@@ -604,21 +604,21 @@
         "type": "LineString",
         "coordinates": [
           [
-            -73.1115687,
-            7.0936425
-          ],
-          [
             -73.1103283,
             7.0931794
+          ],
+          [
+            -73.1115687,
+            7.0936425
           ]
         ]
       },
       "type": "Feature",
       "properties": {
         "name": "Calle 83",
-        "type": "residential",
-        "slope": 110.6176400469185,
-        "sun_diff": 2.893615278981912,
+        "type": "tertiary",
+        "slope": 110.61765903977346,
+        "sun_diff": 2.89359628612695,
         "length": 146.28273362904838
       }
     },
@@ -641,7 +641,7 @@
         "name": "Calle 24 Norte",
         "type": "residential",
         "slope": 63.85060598042736,
-        "sun_diff": 2.6354849378085987,
+        "sun_diff": 2.6354576170519124,
         "length": 106.60780208687176
       }
     },
@@ -664,7 +664,7 @@
         "name": "Calle 24 Norte",
         "type": "residential",
         "slope": 63.85142235697202,
-        "sun_diff": 2.6346685612639362,
+        "sun_diff": 2.63464124050725,
         "length": 136.54471768219958
       }
     },
@@ -687,7 +687,7 @@
         "name": "Calle 20 Norte",
         "type": "residential",
         "slope": 64.23139356646166,
-        "sun_diff": 2.254697351774297,
+        "sun_diff": 2.2546700310176107,
         "length": 163.28658489464948
       }
     },
@@ -1455,29 +1455,6 @@
         "type": "LineString",
         "coordinates": [
           [
-            -73.1339386,
-            7.0887173
-          ],
-          [
-            -73.1351788,
-            7.0881658
-          ]
-        ]
-      },
-      "type": "Feature",
-      "properties": {
-        "name": "Autopista Gir\u00f3n",
-        "type": "trunk",
-        "slope": 65.86232130558145,
-        "sun_diff": 0.6275125563196866,
-        "length": 150.00885802497837
-      }
-    },
-    {
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
             -73.116086,
             7.0920216
           ],
@@ -1883,7 +1860,7 @@
         "name": "Calle 25 Norte",
         "type": "residential",
         "slope": 64.82808164744111,
-        "sun_diff": 1.6580092707948495,
+        "sun_diff": 1.6579819500381632,
         "length": 117.07836480234887
       }
     },
@@ -2023,29 +2000,6 @@
         "slope": 69.40927061661748,
         "sun_diff": 2.919436754716344,
         "length": 133.97285496722884
-      }
-    },
-    {
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            -73.135268,
-            7.0880299
-          ],
-          [
-            -73.1344281,
-            7.0883996
-          ]
-        ]
-      },
-      "type": "Feature",
-      "properties": {
-        "name": "Autopista Gir\u00f3n",
-        "type": "trunk",
-        "slope": 66.07976373121414,
-        "sun_diff": 0.4100701306869894,
-        "length": 101.41870998747581
       }
     },
     {
@@ -2437,6 +2391,52 @@
         "slope": 63.86248083318898,
         "sun_diff": 2.6273530287121503,
         "length": 168.99318621310914
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -73.135268,
+            7.0880299
+          ],
+          [
+            -73.1344281,
+            7.0883996
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": "Autopista Gir\u00f3n",
+        "type": "trunk",
+        "slope": 66.07976373121414,
+        "sun_diff": 0.4100701306869894,
+        "length": 101.41870998747581
+      }
+    },
+    {
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -73.1339386,
+            7.0887173
+          ],
+          [
+            -73.1351788,
+            7.0881658
+          ]
+        ]
+      },
+      "type": "Feature",
+      "properties": {
+        "name": "Autopista Gir\u00f3n",
+        "type": "trunk",
+        "slope": 65.86232130558145,
+        "sun_diff": 0.6275125563196866,
+        "length": 150.00885802497837
       }
     }
   ]
